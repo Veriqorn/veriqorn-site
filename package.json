@@ -30,13 +30,13 @@
     "@vitejs/plugin-react": "6.2.1",
     "tailwindcss": "^4.3.5",
     "typescript": "7.0.2",
-    "vite": "8.3.6"
+    "vite": "8.3.8"
   },
   "engines": {
     "node": ">=26.0.0",
     "bun": ">=1.4.4"
   },
   "overrides": {
-    "postcss-selector-parser": "6.1.5"
+    "postcss-selector-parser": "6.1.6"
   }
 }
