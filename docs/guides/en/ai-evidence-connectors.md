@@ -2,7 +2,7 @@
 
 Explain a failed test with evidence from your sources, the run history, and Sentry, Kibana, or Grafana.
 
-> **Availability.** AI features come with the [quick start](./quick-start-installation.md) installation. The images of release v0.2.40 and earlier do not include them.
+> **Availability.** AI features come with the [quick start](./quick-start-installation.md) installation. The `veriqorn-backend` and `veriqorn-frontend` images of the Bun backend do not include them.
 
 ## Analyze a failure
 

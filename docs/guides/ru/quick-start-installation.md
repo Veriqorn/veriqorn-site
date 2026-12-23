@@ -9,7 +9,7 @@ Veriqorn — open source. Установка собирается из публ�
 - **Docker** с **Docker Compose** 2.24 или новее и **Git**.
 - Свободные порты **8080**, **8443** и **5174**.
 
-При первом запуске образы собираются из исходников, это занимает несколько минут.
+При первом запуске образы собираются из исходников, это занимает несколько минут. Вместо этого можно взять готовые образы: см. шаг 3.
 
 ---
 
@@ -57,6 +57,31 @@ curl http://localhost:8080/healthz
 
 ```bash
 docker compose --env-file .env.rust -f compose.rust-server.yml logs server
+```
+
+### Или возьмите готовые образы
+
+Начиная с v0.3.0 релизы публикуют подписанные образы для `linux/amd64` и `linux/arm64`, собирать ничего не нужно. Переключитесь на релиз:
+
+```bash
+git checkout v0.3.0
+```
+
+Добавьте в `.env.rust`:
+
+```env
+VERIQORN_SERVER_IMAGE=ghcr.io/veriqorn/veriqorn-server
+VERIQORN_FRONTEND_IMAGE=ghcr.io/veriqorn/veriqorn-frontend-static
+VERIQORN_KB_SITE_IMAGE=ghcr.io/veriqorn/veriqorn-kb-site
+VERIQORN_IMAGE_TAG=v0.3.0
+PLATFORM_VERSION=v0.3.0
+```
+
+Затем вместо команды выше выполните:
+
+```bash
+docker compose --env-file .env.rust -f compose.rust-server.yml pull
+docker compose --env-file .env.rust -f compose.rust-server.yml up -d --no-build
 ```
 
 ---

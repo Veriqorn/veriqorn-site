@@ -2,7 +2,7 @@
 
 Un índice puede combinar directorios locales y repositorios Git por HTTPS.
 
-> **Disponibilidad.** Las funciones de IA vienen con la instalación del [inicio rápido](./quick-start-installation.md). Las imágenes de la versión v0.2.40 y anteriores no las incluyen.
+> **Disponibilidad.** Las funciones de IA vienen con la instalación del [inicio rápido](./quick-start-installation.md). Las imágenes `veriqorn-backend` y `veriqorn-frontend` del backend en Bun no las incluyen.
 
 ## Repositorios remotos
 

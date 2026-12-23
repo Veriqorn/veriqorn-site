@@ -2,7 +2,7 @@
 
 Keep the index of the `default` project up to date at an interval or by webhooks.
 
-> **Availability.** AI features come with the [quick start](./quick-start-installation.md) installation. The images of release v0.2.40 and earlier do not include them.
+> **Availability.** AI features come with the [quick start](./quick-start-installation.md) installation. The `veriqorn-backend` and `veriqorn-frontend` images of the Bun backend do not include them.
 
 ## Configure
 

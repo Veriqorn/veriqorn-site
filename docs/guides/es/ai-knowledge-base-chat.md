@@ -2,7 +2,7 @@
 
 Genere artículos sobre un proyecto a partir de su índice de código, léalos en el sitio de la base de conocimiento y haga preguntas sobre ellos.
 
-> **Disponibilidad.** Las funciones de IA vienen con la instalación del [inicio rápido](./quick-start-installation.md). Las imágenes de la versión v0.2.40 y anteriores no las incluyen.
+> **Disponibilidad.** Las funciones de IA vienen con la instalación del [inicio rápido](./quick-start-installation.md). Las imágenes `veriqorn-backend` y `veriqorn-frontend` del backend en Bun no las incluyen.
 
 ## Sitio de la base de conocimiento
 

@@ -11,7 +11,7 @@ const siteUrl =
 const platformVersion =
   typeof envPlatformVersion === "string" && envPlatformVersion.trim().length > 0
     ? envPlatformVersion.trim()
-    : "v0.2.40";
+    : "v0.3.0";
 
 const envContactEmail = import.meta.env.VITE_CONTACT_EMAIL;
 

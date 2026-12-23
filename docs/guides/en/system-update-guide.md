@@ -39,7 +39,7 @@ Without `--build` Compose keeps the old images. The server changes the database 
 
 ### With published images
 
-Releases after v0.2.40 publish images. Name them and the release in `.env.rust`, as the [installation guide](https://github.com/Veriqorn/veriqorn/blob/main/deploy/RUST-SERVER.md) describes, then:
+Releases from v0.3.0 publish images. Name them and the release in `.env.rust`, as the [installation guide](https://github.com/Veriqorn/veriqorn/blob/main/deploy/RUST-SERVER.md) describes, then:
 
 ```bash
 docker compose --env-file .env.rust -f compose.rust-server.yml pull

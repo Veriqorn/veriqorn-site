@@ -9,7 +9,7 @@ Veriqorn is open source. You build the installation from the public repository w
 - **Docker** with **Docker Compose** 2.24 or newer, and **Git**.
 - Free ports **8080**, **8443**, and **5174** on the host.
 
-The first start builds the images from source, which takes several minutes.
+The first start builds the images from source, which takes several minutes. You can use the published images instead: see step 3.
 
 ---
 
@@ -57,6 +57,31 @@ If the check fails, read the log:
 
 ```bash
 docker compose --env-file .env.rust -f compose.rust-server.yml logs server
+```
+
+### Or use the published images
+
+Releases from v0.3.0 publish signed images for `linux/amd64` and `linux/arm64`, so nothing is built. Check out the release:
+
+```bash
+git checkout v0.3.0
+```
+
+Add to `.env.rust`:
+
+```env
+VERIQORN_SERVER_IMAGE=ghcr.io/veriqorn/veriqorn-server
+VERIQORN_FRONTEND_IMAGE=ghcr.io/veriqorn/veriqorn-frontend-static
+VERIQORN_KB_SITE_IMAGE=ghcr.io/veriqorn/veriqorn-kb-site
+VERIQORN_IMAGE_TAG=v0.3.0
+PLATFORM_VERSION=v0.3.0
+```
+
+Then start with these commands in place of the one above:
+
+```bash
+docker compose --env-file .env.rust -f compose.rust-server.yml pull
+docker compose --env-file .env.rust -f compose.rust-server.yml up -d --no-build
 ```
 
 ---

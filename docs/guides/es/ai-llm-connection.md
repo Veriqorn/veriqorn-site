@@ -2,7 +2,7 @@
 
 Conecte un modelo de lenguaje en la nube o local. Redacta las explicaciones del análisis de fallos, responde en el chat y escribe los artículos de la base de conocimiento.
 
-> **Disponibilidad.** Las funciones de IA vienen con la instalación del [inicio rápido](./quick-start-installation.md). Las imágenes de la versión v0.2.40 y anteriores no las incluyen.
+> **Disponibilidad.** Las funciones de IA vienen con la instalación del [inicio rápido](./quick-start-installation.md). Las imágenes `veriqorn-backend` y `veriqorn-frontend` del backend en Bun no las incluyen.
 
 ## Permitir el host
 

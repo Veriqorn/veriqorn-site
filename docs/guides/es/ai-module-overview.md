@@ -2,7 +2,7 @@
 
 Veriqorn es open source y sus funciones de IA forman parte de ese código: análisis de fallos, búsqueda en el código fuente, un chat con su modelo de lenguaje y un servidor MCP.
 
-> **Disponibilidad.** Las funciones de IA vienen con la instalación del [inicio rápido](./quick-start-installation.md). Las imágenes de la versión v0.2.40 y anteriores no las incluyen.
+> **Disponibilidad.** Las funciones de IA vienen con la instalación del [inicio rápido](./quick-start-installation.md). Las imágenes `veriqorn-backend` y `veriqorn-frontend` del backend en Bun no las incluyen.
 
 ## Dónde se configura
 

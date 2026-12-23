@@ -39,7 +39,7 @@ Sin `--build`, Compose conserva las imágenes antiguas. El servidor cambia el es
 
 ### Con imágenes publicadas
 
-Las versiones posteriores a v0.2.40 publican imágenes. Indíquelas junto con la versión en `.env.rust`, como describe la [guía de instalación](https://github.com/Veriqorn/veriqorn/blob/main/deploy/RUST-SERVER.md), y después:
+Las versiones desde v0.3.0 publican imágenes. Indíquelas junto con la versión en `.env.rust`, como describe la [guía de instalación](https://github.com/Veriqorn/veriqorn/blob/main/deploy/RUST-SERVER.md), y después:
 
 ```bash
 docker compose --env-file .env.rust -f compose.rust-server.yml pull

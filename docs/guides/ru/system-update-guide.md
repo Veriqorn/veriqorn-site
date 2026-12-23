@@ -39,7 +39,7 @@ docker compose --env-file .env.rust -f compose.rust-server.yml up -d --build
 
 ### С опубликованными образами
 
-Релизы после v0.2.40 публикуют образы. Укажите их и релиз в `.env.rust`, как описано в [инструкции по установке](https://github.com/Veriqorn/veriqorn/blob/main/deploy/RUST-SERVER.md), затем:
+Релизы начиная с v0.3.0 публикуют образы. Укажите их и релиз в `.env.rust`, как описано в [инструкции по установке](https://github.com/Veriqorn/veriqorn/blob/main/deploy/RUST-SERVER.md), затем:
 
 ```bash
 docker compose --env-file .env.rust -f compose.rust-server.yml pull
