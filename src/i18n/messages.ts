@@ -1,11 +1,5 @@
 import type { Language } from "./language-context";
 
-export type ComparisonRow = {
-  feature: string;
-  free: boolean;
-  pro: boolean;
-};
-
 export type HomeFeatureItem = {
   title: string;
   description: string;
@@ -26,7 +20,6 @@ export type AppMessages = {
   ui: {
     navHome: string;
     navDocs: string;
-    navBuyPro: string;
     navPricing: string;
     footerTagline: string;
     languageLabel: string;
@@ -38,9 +31,15 @@ export type AppMessages = {
     badgeText: string;
     heroTitle: string;
     heroDescription: string;
-    ctaChoosePlan: string;
+    ctaGetStarted: string;
     ctaOpenDocs: string;
     ctaDemo: string;
+    news: {
+      title: string;
+      description: string;
+      githubCta: string;
+      pricingCta: string;
+    };
     problemTitle: string;
     problemDescription: string;
     problemPoints: string[];
@@ -57,46 +56,32 @@ export type AppMessages = {
     differentiationTitle: string;
     differentiationDescription: string;
     differentiationPoints: DifferentiationPoint[];
-    pricingTitle: string;
-    pricingDescription: string;
-    freePlan: {
-      title: string;
-      description: string;
-      price: string;
-      cta: string;
-      features: string[];
-    };
-    proPlan: {
-      title: string;
-      description: string;
-      price: string;
-      subtitle: string;
-      badge: string;
-      cta: string;
-      features: string[];
-    };
-    comparison: {
-      title: string;
-      description: string;
-      featureColumn: string;
-      freeColumn: string;
-      proColumn: string;
-      rows: ComparisonRow[];
-    };
     quickBlocks: {
       quickStartTitle: string;
       quickStartDescription: string;
-      scaleTitle: string;
-      scaleDescription: string;
+      openSourceTitle: string;
+      openSourceDescription: string;
       docsTitle: string;
       docsDescription: string;
-      docsCta: string;
     };
-    pilot: {
+    finalCta: {
       title: string;
       description: string;
       cta: string;
     };
+  };
+  pricing: {
+    title: string;
+    description: string;
+    availableTitle: string;
+    plans: { name: string; price: string; description: string; features: string[] }[];
+    installCta: string;
+    contactCta: string;
+    plannedTitle: string;
+    plannedDescription: string;
+    plannedBadge: string;
+    planned: { name: string; description: string }[];
+    note: string;
   };
   docs: {
     title: string;
@@ -128,7 +113,6 @@ export const messages: Record<Language, AppMessages> = {
     ui: {
       navHome: "Главная",
       navDocs: "Docs",
-      navBuyPro: "Enterprise",
       navPricing: "Тарифы",
       footerTagline: "Верифицированное качество. Понятные выводы.",
       languageLabel: "Язык",
@@ -137,17 +121,20 @@ export const messages: Record<Language, AppMessages> = {
       languageEs: "ES",
     },
     home: {
-      badgeText: "Verified Quality Reasoning",
-      heroTitle:
-        "Поймите свои тесты. Объясните падения. Стройте знания с каждого запуска.",
-      heroDescription:
-        "Veriqorn превращает результаты тестов в понятные выводы — чтобы ваша команда тратила меньше времени на догадки и больше на уверенную разработку.",
-      ctaChoosePlan: "Начать бесплатно",
+      badgeText: "Теперь open source",
+      heroTitle: "Поймите свои тесты. Разберите падения. Сохраните историю каждого запуска.",
+      heroDescription: "Veriqorn — open source платформа для результатов тестов, которую вы разворачиваете у себя: запуски, отчёты, история и дашборды.",
+      ctaGetStarted: "Начать",
       ctaOpenDocs: "Документация",
       ctaDemo: "Посмотреть демо",
+      news: {
+        title: "Veriqorn теперь open source",
+        description: "Весь продукт опубликован на GitHub под Apache-2.0: сервер, веб-интерфейс, база знаний и AI-функции. Разворачивайте у себя и пользуйтесь всеми возможностями бесплатно, без ограничений по проектам, пользователям и прогонам.",
+        githubCta: "Код на GitHub",
+        pricingCta: "Что платно",
+      },
       problemTitle: "Результаты тестов — это шум. Контекст теряется.",
-      problemDescription:
-        "Большинство команд тонут в результатах тестов, не понимая что пошло не так и почему. Знания теряются между запусками.",
+      problemDescription: "Большинство команд тонут в результатах тестов, не понимая что пошло не так и почему. Знания теряются между запусками.",
       problemPoints: [
         "Падения трудно понять без ручного разбора логов",
         "История тестов есть, но никто не связывает факты между запусками",
@@ -155,48 +142,48 @@ export const messages: Record<Language, AppMessages> = {
         "Решения о приоритетах основаны на интуиции, а не на данных",
       ],
       solutionTitle: "От результатов — к пониманию",
-      solutionDescription:
-        "Veriqorn анализирует результаты тестов, объясняет падения в контексте и строит базу знаний, на которую может опираться вся команда.",
+      solutionDescription: "Veriqorn хранит каждый запуск с шагами, вложениями, трейсами и историей и показывает это в одном месте.",
       solutionPoints: [
-        "Превращает сырые результаты в структурированное понимание",
-        "Объясняет падения с доказательствами и анализом причин",
-        "Связывает данные между запусками и выявляет паттерны",
-        "Строит знания, которые растут с каждым циклом тестирования",
+        "Превращает результаты Allure в запуски, по которым удобно ходить",
+        "Хранит историю и повторы каждого теста",
+        "Показывает тренды на дашбордах проекта",
+        "Объясняет падения с доказательствами с помощью AI",
       ],
       mainFeatures: {
         title: "Ключевые возможности",
-        description:
-          "Всё, что нужно команде, чтобы перейти от шума в результатах тестов к ясному, действенному пониманию.",
+        description: "Всё это есть в открытом коде и настраивается в веб-интерфейсе. Для AI-функций подключите свою модель: локальную или провайдера с вашим ключом.",
         items: [
           {
-            title: "Анализ причин падений",
-            description:
-              "Автоматические гипотезы root cause с объяснениями на основе доказательств. Поймите что упало и почему.",
+            title: "Запуски и результаты",
+            description: "Импортируйте результаты Allure и смотрите сьюты, шаги, вложения и трейсы.",
           },
           {
-            title: "Инсайты запусков",
-            description:
-              "Структурированный анализ каждого прогона. Тренды, паттерны и аномалии — на одном экране.",
+            title: "История и дашборды",
+            description: "История теста, повторы и метрики проекта на дашборде.",
+          },
+          {
+            title: "Перезапуски и уведомления",
+            description: "Перезапускайте выбранные тесты через свой CI и получайте уведомления в Slack, по webhook или email.",
+          },
+          {
+            title: "AI-анализ падений",
+            description: "Гипотезы о причинах с доказательствами из исходников, истории, Sentry, Kibana и Grafana прямо в упавшем тесте.",
           },
           {
             title: "База знаний",
-            description:
-              "RAG-поиск по истории тестов и кодовой базе. Платформа помнит то, что команда забывает.",
+            description: "Отдельный сайт со статьями о вашем проекте, написанными по его исходникам, и чатом по ним.",
           },
           {
-            title: "Root Cause Analysis",
-            description:
-              "Code-aware анализ, связывающий падения тестов с конкретными изменениями в коде.",
+            title: "Покрытие тестами",
+            description: "Список функций строится из исходников проекта и сопоставляется с вашими тестами.",
           },
           {
-            title: "AI-объяснения",
-            description:
-              "Понятные контекстные объяснения сложных падений — без ручного разбора стектрейсов.",
+            title: "Поиск по исходникам и MCP",
+            description: "Индексация локальных директорий и Git-репозиториев и доступ к ним из IDE по MCP.",
           },
           {
-            title: "Coverage Intelligence",
-            description:
-              "Понимание реального покрытия тестами и выявление критических пробелов.",
+            title: "Self-hosted и расширяемость",
+            description: "Разворачивается на вашем сервере, исходный код открыт, есть SDK расширений.",
           },
         ],
       },
@@ -204,112 +191,117 @@ export const messages: Record<Language, AppMessages> = {
       howItWorksSteps: [
         {
           title: "Сбор результатов",
-          description: "Автоматический приём данных из ваших CI/CD пайплайнов.",
+          description: "CI/CD загружает результаты тестов через API.",
         },
         {
-          title: "Анализ и структурирование",
-          description:
-            "Парсинг, индексация и связывание результатов с контекстом кодовой базы.",
+          title: "Структурирование",
+          description: "Результаты складываются в запуски, сьюты и историю тестов.",
         },
         {
-          title: "Генерация выводов",
-          description:
-            "Формирование гипотез root cause и объяснений на основе доказательств.",
+          title: "Разбор падений",
+          description: "Шаги, вложения и трейсы под рукой; AI с вашей моделью — по желанию.",
         },
         {
-          title: "Доставка инсайтов",
-          description: "Понятные выводы для вашей команды в реальном времени.",
+          title: "Передача команде",
+          description: "Дашборды и уведомления.",
         },
       ],
-      differentiationTitle: "Больше, чем отчёты",
-      differentiationDescription:
-        "Обычные инструменты показывают данные. Veriqorn помогает их понять.",
+      differentiationTitle: "Больше, чем один отчёт",
+      differentiationDescription: "Отчёт показывает один прогон. Veriqorn связывает прогоны между собой.",
       differentiationPoints: [
         {
           before: "Отчёты",
-          after: "Выводы",
-          description:
-            "Не просто визуализация результатов. Понимание почему тесты падают и что с этим делать.",
+          after: "Контекст",
+          description: "Шаги, вложения, трейсы и история в одном месте.",
         },
         {
           before: "История",
-          after: "Понимание",
-          description:
-            "Не прокрутка старых запусков. Структурированные инсайты, связывающие прошлое и настоящее.",
+          after: "Закономерности",
+          description: "Видно, как тест вёл себя от запуска к запуску.",
         },
         {
           before: "Данные",
           after: "Знания",
-          description:
-            "Сырые данные устаревают. Знания накапливаются. Стройте растущее понимание вашего тест-сьюта.",
+          description: "Проиндексируйте исходники, чтобы модель опиралась на них при объяснении падения.",
         },
       ],
-      pricingTitle: "Тарифы",
-      pricingDescription:
-        "Начните бесплатно. Подключите полный движок reasoning, когда команда будет готова.",
-      freePlan: {
-        title: "Community",
-        description: "Базовый test intelligence для старта.",
-        price: "$0",
-        cta: "Начать бесплатно",
-        features: [
-          "Безлимитный приём результатов тестов",
-          "История запусков и анализ трендов",
-          "Базовые объяснения падений",
-          "Интеграции и уведомления",
-        ],
-      },
-      proPlan: {
-        title: "Enterprise",
-        description:
-          "Полный движок reasoning с базой знаний, code-aware анализом и офлайн-лицензией.",
-        price: "По запросу",
-        subtitle: "/ команда",
-        badge: "Рекомендовано",
-        cta: "Связаться с нами",
-        features: [
-          "Все возможности Community",
-          "Глубокий анализ причин падений с root cause",
-          "RAG-база знаний",
-          "Code-aware индексация репозиториев",
-          "Evidence connectors и coverage intelligence",
-        ],
-      },
-      comparison: {
-        title: "Community vs Enterprise",
-        description:
-          "Community — открытая базовая платформа. Enterprise открывает коммерческие возможности reasoning.",
-        featureColumn: "Возможность",
-        freeColumn: "Community",
-        proColumn: "Enterprise",
-        rows: [
-          { feature: "Приём и визуализация результатов тестов", free: true, pro: true },
-          { feature: "История запусков и анализ трендов", free: true, pro: true },
-          { feature: "Уведомления (Slack / Telegram / Webhook)", free: true, pro: true },
-          { feature: "Глубокий анализ причин падений", free: false, pro: true },
-          { feature: "Индексация репозиториев + база знаний", free: false, pro: true },
-          { feature: "Coverage Intelligence", free: false, pro: true },
-          { feature: "Evidence connectors", free: false, pro: true },
-        ],
-      },
       quickBlocks: {
         quickStartTitle: "Быстрый старт",
-        quickStartDescription:
-          "Разверните и начните принимать результаты за минуты.",
-        scaleTitle: "Масштабируйтесь уверенно",
-        scaleDescription:
-          "Переходите на Enterprise, когда команде нужен глубокий reasoning и база знаний.",
+        quickStartDescription: "Разверните через Docker Compose и начните принимать результаты.",
+        openSourceTitle: "Open source",
+        openSourceDescription: "Исходный код и установочные файлы опубликованы на GitHub.",
         docsTitle: "Документация",
-        docsDescription:
-          "Технические гайды по установке, настройке и интеграции.",
-        docsCta: "Открыть docs",
+        docsDescription: "Технические гайды по установке, настройке и интеграции.",
       },
-      pilot: {
+      finalCta: {
         title: "Готовы понять свои тесты?",
-        description:
-          "Начните строить знания из результатов тестов уже сегодня. Бесплатный старт, мощное масштабирование.",
+        description: "Установите Veriqorn на своём сервере и загрузите первые результаты.",
         cta: "Начать",
       },
+    },
+    pricing: {
+      title: "Тарифы",
+      description: "Veriqorn — open source: когда вы разворачиваете его сами, все функции бесплатны. Платными могут быть только наши услуги по внедрению и сопровождению.",
+      availableTitle: "Доступно сейчас",
+      plans: [
+        {
+          name: "Self-hosted",
+          price: "$0",
+          description: "Вы устанавливаете и обслуживаете сами. Вопросы — на GitHub.",
+          features: [
+            "Все функции, включая AI, базу знаний и покрытие",
+            "Без ограничений по проектам, пользователям и прогонам",
+            "Открытый исходный код, Apache-2.0",
+            "Платите только за свою инфраструктуру и выбранные внешние сервисы",
+          ],
+        },
+        {
+          name: "Пилот",
+          price: "По запросу",
+          description: "За две недели проверяем пользу на ваших падениях.",
+          features: [
+            "Один проект и один CI с Allure",
+            "Один источник контекста, например Sentry",
+            "Локальная модель или ваш ключ провайдера",
+            "Короткое обучение и отчёт с замерами",
+          ],
+        },
+        {
+          name: "Enterprise Support",
+          price: "По запросу",
+          description: "Годовое сопровождение вашей установки.",
+          features: [
+            "Помощь при обновлениях",
+            "Консультации инженеров",
+            "Время реакции, согласованное в договоре",
+            "Продукт тот же, что и в открытом коде",
+          ],
+        },
+      ],
+      installCta: "Установить",
+      contactCta: "Написать нам",
+      plannedTitle: "Планируется",
+      plannedDescription: "Этих услуг пока нет. Self-hosted работает без них.",
+      plannedBadge: "Планируется",
+      planned: [
+        {
+          name: "Managed Private",
+          description: "Мы обслуживаем установку в вашем контуре. Инфраструктуру оплачиваете вы.",
+        },
+        {
+          name: "Cloud",
+          description: "Мы размещаем Veriqorn и отвечаем за обновления, мониторинг и восстановление.",
+        },
+        {
+          name: "Veriqorn AI",
+          description: "Управляемый доступ к моделям с бюджетом и учётом расхода, в том числе из self-hosted.",
+        },
+        {
+          name: "Проектные работы",
+          description: "Миграция, коннектор, обучение или согласованная открытая доработка по смете.",
+        },
+      ],
+      note: "Объём и стоимость платных услуг согласуются индивидуально. Это не публичная оферта.",
     },
     docs: {
       title: "Docs для разработчиков",
@@ -327,9 +319,9 @@ export const messages: Record<Language, AppMessages> = {
       backToDocs: "Назад к docs",
     },
     seo: {
-      homeTitle: "Veriqorn — Verified Quality Reasoning",
+      homeTitle: "Veriqorn — open source платформа для результатов тестов",
       homeDescription:
-        "Платформа test intelligence, которая превращает результаты в reasoning. Понимание падений, база знаний, лучшие решения.",
+        "Open source платформа для результатов тестов на вашем сервере: запуски, история, дашборды, AI-анализ падений, база знаний и покрытие.",
       docsTitle: "Veriqorn Docs — Руководства для разработчиков",
       docsDescription:
         "Техническая документация Veriqorn: установка, настройка AI, индексация репозиториев и evidence connectors.",
@@ -344,7 +336,6 @@ export const messages: Record<Language, AppMessages> = {
     ui: {
       navHome: "Home",
       navDocs: "Docs",
-      navBuyPro: "Enterprise",
       navPricing: "Pricing",
       footerTagline: "Verified quality. Clear reasoning.",
       languageLabel: "Language",
@@ -353,66 +344,69 @@ export const messages: Record<Language, AppMessages> = {
       languageEs: "ES",
     },
     home: {
-      badgeText: "Verified Quality Reasoning",
-      heroTitle:
-        "Understand your tests. Explain failures. Build knowledge from every run.",
-      heroDescription:
-        "Veriqorn turns test results into clear reasoning — so your team spends less time guessing and more time shipping with confidence.",
-      ctaChoosePlan: "Get started",
+      badgeText: "Now open source",
+      heroTitle: "Understand your tests. Work through failures. Keep the history of every run.",
+      heroDescription: "Veriqorn is an open-source, self-hosted platform for test results: runs, reports, history, and dashboards.",
+      ctaGetStarted: "Get started",
       ctaOpenDocs: "Read the docs",
       ctaDemo: "View demo",
+      news: {
+        title: "Veriqorn is now open source",
+        description: "The whole product is on GitHub under Apache-2.0: the server, the web interface, the knowledge base, and the AI features. Run it yourself and use everything for free, with no limits on projects, users, or runs.",
+        githubCta: "Code on GitHub",
+        pricingCta: "What is paid",
+      },
       problemTitle: "Test results are noise. Context is missing.",
-      problemDescription:
-        "Most teams drown in test output without understanding what went wrong or why. The knowledge disappears between runs.",
+      problemDescription: "Most teams drown in test output without understanding what went wrong or why. The knowledge disappears between runs.",
       problemPoints: [
         "Failures are hard to understand without digging through logs manually",
         "Test history exists, but nobody connects the dots across runs",
         "Knowledge about why tests fail lives in people's heads, not in your tools",
         "Decisions about what to fix next are based on gut feeling, not data",
       ],
-      solutionTitle: "From results to reasoning",
-      solutionDescription:
-        "Veriqorn analyzes test outcomes, explains failures in context, and builds a knowledge layer your whole team can rely on.",
+      solutionTitle: "From results to understanding",
+      solutionDescription: "Veriqorn keeps every run with its steps, attachments, traces, and history, and shows them in one place.",
       solutionPoints: [
-        "Turns raw results into structured understanding",
-        "Explains failures with evidence and root-cause reasoning",
-        "Connects data across runs to surface patterns",
-        "Builds knowledge that grows with every test cycle",
+        "Turns Allure results into runs you can browse",
+        "Keeps the history and retries of each test",
+        "Shows trends on project dashboards",
+        "Explains failures with evidence using AI",
       ],
       mainFeatures: {
         title: "Core capabilities",
-        description:
-          "Everything your team needs to move from noisy test output to clear, actionable understanding.",
+        description: "All of this is in the open-source code and is set up in the web interface. For the AI features, connect your own model: a local one or a provider with your key.",
         items: [
           {
-            title: "Failure Reasoning",
-            description:
-              "Automatic root-cause hypotheses with evidence-driven explanations. Understand what failed and why.",
+            title: "Runs and results",
+            description: "Import Allure results and browse suites, steps, attachments, and traces.",
           },
           {
-            title: "Run Insights",
-            description:
-              "Structured analysis of every test run. See trends, patterns, and anomalies at a glance.",
+            title: "History and dashboards",
+            description: "Test history, retries, and project metrics on the dashboard.",
           },
           {
-            title: "Knowledge Base",
-            description:
-              "RAG-powered retrieval across your test history and codebase. The platform remembers what your team forgets.",
+            title: "Reruns and notifications",
+            description: "Rerun selected tests through your CI and get Slack, webhook, or email notifications.",
           },
           {
-            title: "Root Cause Analysis",
-            description:
-              "Code-aware analysis that connects test failures to the exact changes that caused them.",
+            title: "AI failure analysis",
+            description: "Root-cause hypotheses with evidence from sources, history, Sentry, Kibana, and Grafana, right in the failed test.",
           },
           {
-            title: "AI-Assisted Explanations",
-            description:
-              "Clear, contextual explanations of complex failures — no more deciphering stack traces alone.",
+            title: "Knowledge base",
+            description: "A separate site with articles about your project, written from its sources, and a chat over them.",
           },
           {
-            title: "Coverage Intelligence",
-            description:
-              "Understand what your tests actually cover and where the critical gaps are.",
+            title: "Test coverage",
+            description: "A list of functions built from your project's sources and matched against your tests.",
+          },
+          {
+            title: "Source search and MCP",
+            description: "Index local directories and Git repositories and query them from your IDE over MCP.",
+          },
+          {
+            title: "Self-hosted and extensible",
+            description: "Runs on your server, the source code is public, and there is an extension SDK.",
           },
         ],
       },
@@ -420,114 +414,117 @@ export const messages: Record<Language, AppMessages> = {
       howItWorksSteps: [
         {
           title: "Collect results",
-          description:
-            "Ingest test data from your CI/CD pipelines automatically.",
+          description: "Your CI/CD uploads test results through the API.",
         },
         {
-          title: "Analyze & structure",
-          description:
-            "Parse, index, and connect results with your codebase context.",
+          title: "Structure",
+          description: "Results become runs, suites, and test history.",
         },
         {
-          title: "Generate reasoning",
-          description:
-            "Produce root-cause hypotheses and evidence-based explanations.",
+          title: "Investigate",
+          description: "Steps, attachments, and traces at hand; AI with your own model is optional.",
         },
         {
-          title: "Deliver insights",
-          description:
-            "Surface actionable understanding to your team in real time.",
+          title: "Share",
+          description: "Dashboards and notifications.",
         },
       ],
-      differentiationTitle: "Beyond reporting",
-      differentiationDescription:
-        "Traditional tools show you data. Veriqorn helps you understand it.",
+      differentiationTitle: "More than a single report",
+      differentiationDescription: "A report shows one run. Veriqorn connects runs with each other.",
       differentiationPoints: [
         {
           before: "Reports",
-          after: "Reasoning",
-          description:
-            "Go beyond visualizing results. Understand why tests fail and what to do about it.",
+          after: "Context",
+          description: "Steps, attachments, traces, and history in one place.",
         },
         {
           before: "History",
-          after: "Understanding",
-          description:
-            "Stop scrolling through old runs. Get structured insights that connect past and present.",
+          after: "Patterns",
+          description: "See how a test behaved from run to run.",
         },
         {
           before: "Data",
           after: "Knowledge",
-          description:
-            "Raw data fades. Knowledge compounds. Build an ever-growing understanding of your test suite.",
+          description: "Index your sources so the model can use them when it explains a failure.",
         },
       ],
-      pricingTitle: "Pricing",
-      pricingDescription:
-        "Start free. Add reasoning capabilities when your team is ready.",
-      freePlan: {
-        title: "Community",
-        description: "Core test intelligence for teams getting started.",
-        price: "$0",
-        cta: "Get started free",
-        features: [
-          "Unlimited test result ingestion",
-          "Run history and trend analysis",
-          "Basic failure explanations",
-          "Integrations and notifications",
-        ],
-      },
-      proPlan: {
-        title: "Enterprise",
-        description:
-          "Full reasoning engine with knowledge base, code-aware analysis, and offline licensing.",
-        price: "Custom",
-        subtitle: "/ team",
-        badge: "Recommended",
-        cta: "Contact us",
-        features: [
-          "Everything in Community",
-          "Deep failure reasoning with root-cause analysis",
-          "RAG-powered knowledge base",
-          "Code-aware repository indexing",
-          "Evidence connectors and coverage intelligence",
-        ],
-      },
-      comparison: {
-        title: "Community vs Enterprise",
-        description:
-          "Community is the open base platform. Enterprise unlocks commercial reasoning capabilities.",
-        featureColumn: "Capability",
-        freeColumn: "Community",
-        proColumn: "Enterprise",
-        rows: [
-          { feature: "Test result ingestion and visualization", free: true, pro: true },
-          { feature: "Run history and trend analysis", free: true, pro: true },
-          { feature: "Notifications (Slack / Telegram / Webhook)", free: true, pro: true },
-          { feature: "Deep failure reasoning", free: false, pro: true },
-          { feature: "Repository indexing + knowledge base", free: false, pro: true },
-          { feature: "Coverage Intelligence", free: false, pro: true },
-          { feature: "Evidence connectors", free: false, pro: true },
-        ],
-      },
       quickBlocks: {
         quickStartTitle: "Quick start",
-        quickStartDescription:
-          "Deploy and start ingesting results in minutes.",
-        scaleTitle: "Scale with confidence",
-        scaleDescription:
-          "Upgrade to Enterprise when your team needs deeper reasoning and knowledge.",
+        quickStartDescription: "Deploy with Docker Compose and start ingesting results.",
+        openSourceTitle: "Open source",
+        openSourceDescription: "The source code and install files are public on GitHub.",
         docsTitle: "Documentation",
-        docsDescription:
-          "Technical guides for setup, configuration, and integration.",
-        docsCta: "Open docs",
+        docsDescription: "Technical guides for setup, configuration, and integration.",
       },
-      pilot: {
+      finalCta: {
         title: "Ready to understand your tests?",
-        description:
-          "Start building knowledge from your test results today. Free to begin, powerful to scale.",
+        description: "Install Veriqorn on your own server and upload your first results.",
         cta: "Get started",
       },
+    },
+    pricing: {
+      title: "Pricing",
+      description: "Veriqorn is open source: when you run it yourself, every feature is free. Only our help with adoption and support is paid.",
+      availableTitle: "Available now",
+      plans: [
+        {
+          name: "Self-hosted",
+          price: "$0",
+          description: "You install and operate it. Questions go to GitHub.",
+          features: [
+            "Every feature, including AI, the knowledge base, and coverage",
+            "No limits on projects, users, or runs",
+            "Open source, Apache-2.0",
+            "You pay only for your infrastructure and the external services you choose",
+          ],
+        },
+        {
+          name: "Pilot",
+          price: "On request",
+          description: "Two weeks to check the value on your own failures.",
+          features: [
+            "One project and one CI with Allure",
+            "One source of context, for example Sentry",
+            "A local model or your provider key",
+            "A short training and a report with measurements",
+          ],
+        },
+        {
+          name: "Enterprise Support",
+          price: "On request",
+          description: "Yearly support of your installation.",
+          features: [
+            "Help with updates",
+            "Advice from engineers",
+            "A response time agreed in the contract",
+            "The same product as the open-source code",
+          ],
+        },
+      ],
+      installCta: "Install",
+      contactCta: "Contact us",
+      plannedTitle: "Planned",
+      plannedDescription: "These services do not exist yet. Self-hosted works without them.",
+      plannedBadge: "Planned",
+      planned: [
+        {
+          name: "Managed Private",
+          description: "We operate the installation inside your perimeter. You pay for the infrastructure.",
+        },
+        {
+          name: "Cloud",
+          description: "We host Veriqorn and take care of updates, monitoring, and recovery.",
+        },
+        {
+          name: "Veriqorn AI",
+          description: "Managed access to models with a budget and usage records, also from self-hosted.",
+        },
+        {
+          name: "Project work",
+          description: "Migration, a connector, training, or an agreed open-source change, quoted per task.",
+        },
+      ],
+      note: "The scope and price of paid services are agreed individually. This is not a public offer.",
     },
     docs: {
       title: "Developer Docs",
@@ -545,9 +542,9 @@ export const messages: Record<Language, AppMessages> = {
       backToDocs: "Back to docs",
     },
     seo: {
-      homeTitle: "Veriqorn — Verified Quality Reasoning",
+      homeTitle: "Veriqorn — open-source test intelligence",
       homeDescription:
-        "Test intelligence platform that turns results into reasoning. Understand failures, build knowledge, make better decisions.",
+        "Open-source, self-hosted platform for test results: runs, history, dashboards, AI failure analysis, a knowledge base, and coverage.",
       docsTitle: "Veriqorn Docs — Developer guides",
       docsDescription:
         "Technical documentation for Veriqorn: setup, AI configuration, repository indexing, and evidence connectors.",
@@ -562,7 +559,6 @@ export const messages: Record<Language, AppMessages> = {
     ui: {
       navHome: "Inicio",
       navDocs: "Docs",
-      navBuyPro: "Enterprise",
       navPricing: "Precios",
       footerTagline: "Calidad verificada. Razonamiento claro.",
       languageLabel: "Idioma",
@@ -571,181 +567,187 @@ export const messages: Record<Language, AppMessages> = {
       languageEs: "ES",
     },
     home: {
-      badgeText: "Verified Quality Reasoning",
-      heroTitle:
-        "Entiende tus tests. Explica los fallos. Construye conocimiento con cada ejecución.",
-      heroDescription:
-        "Veriqorn convierte los resultados de tests en razonamiento claro — para que tu equipo pase menos tiempo adivinando y más tiempo entregando con confianza.",
-      ctaChoosePlan: "Comenzar gratis",
+      badgeText: "Ahora de código abierto",
+      heroTitle: "Comprenda sus tests. Investigue los fallos. Conserve el historial de cada ejecución.",
+      heroDescription: "Veriqorn es una plataforma de código abierto y self-hosted para resultados de pruebas: ejecuciones, informes, historial y paneles.",
+      ctaGetStarted: "Empezar",
       ctaOpenDocs: "Leer la documentación",
       ctaDemo: "Ver demo",
-      problemTitle: "Los resultados son ruido. Falta contexto.",
-      problemDescription:
-        "La mayoría de los equipos se ahogan en resultados de tests sin entender qué salió mal ni por qué. El conocimiento desaparece entre ejecuciones.",
+      news: {
+        title: "Veriqorn ahora es de código abierto",
+        description: "Todo el producto está en GitHub bajo Apache-2.0: el servidor, la interfaz web, la base de conocimiento y las funciones de IA. Instálelo usted mismo y use todo gratis, sin límites de proyectos, usuarios ni ejecuciones.",
+        githubCta: "Código en GitHub",
+        pricingCta: "Qué es de pago",
+      },
+      problemTitle: "Los resultados de tests son ruido. Falta contexto.",
+      problemDescription: "La mayoría de los equipos se ahogan en resultados sin entender qué falló ni por qué. El conocimiento se pierde entre ejecuciones.",
       problemPoints: [
-        "Los fallos son difíciles de entender sin revisar logs manualmente",
-        "El historial de tests existe, pero nadie conecta los puntos entre ejecuciones",
-        "El conocimiento sobre por qué fallan los tests vive en las cabezas de las personas, no en las herramientas",
-        "Las decisiones sobre qué arreglar se basan en intuición, no en datos",
+        "Es difícil entender los fallos sin revisar logs a mano",
+        "El historial existe, pero nadie conecta los hechos entre ejecuciones",
+        "El conocimiento sobre por qué fallan los tests vive en las personas, no en las herramientas",
+        "Las prioridades se deciden por intuición, no por datos",
       ],
-      solutionTitle: "De resultados a razonamiento",
-      solutionDescription:
-        "Veriqorn analiza los resultados, explica los fallos en contexto y construye una capa de conocimiento en la que todo tu equipo puede confiar.",
+      solutionTitle: "De los resultados a la comprensión",
+      solutionDescription: "Veriqorn guarda cada ejecución con sus pasos, adjuntos, trazas e historial y lo muestra en un solo lugar.",
       solutionPoints: [
-        "Convierte resultados crudos en comprensión estructurada",
-        "Explica fallos con evidencia y análisis de causa raíz",
-        "Conecta datos entre ejecuciones para descubrir patrones",
-        "Construye conocimiento que crece con cada ciclo de testing",
+        "Convierte resultados de Allure en ejecuciones navegables",
+        "Conserva el historial y los reintentos de cada test",
+        "Muestra tendencias en los paneles del proyecto",
+        "Explica fallos con evidencia usando IA",
       ],
       mainFeatures: {
         title: "Capacidades principales",
-        description:
-          "Todo lo que tu equipo necesita para pasar del ruido en los resultados a una comprensión clara y accionable.",
+        description: "Todo esto está en el código abierto y se configura en la interfaz web. Para las funciones de IA, conecte su propio modelo: uno local o un proveedor con su clave.",
         items: [
           {
-            title: "Razonamiento de fallos",
-            description:
-              "Hipótesis automáticas de causa raíz con explicaciones basadas en evidencia. Entiende qué falló y por qué.",
+            title: "Ejecuciones y resultados",
+            description: "Importe resultados de Allure y explore suites, pasos, adjuntos y trazas.",
           },
           {
-            title: "Insights de ejecución",
-            description:
-              "Análisis estructurado de cada ejecución. Tendencias, patrones y anomalías de un vistazo.",
+            title: "Historial y paneles",
+            description: "Historial de cada test, reintentos y métricas del proyecto en el panel.",
+          },
+          {
+            title: "Reejecución y notificaciones",
+            description: "Reejecute tests seleccionados con su CI y reciba avisos por Slack, webhook o correo.",
+          },
+          {
+            title: "Análisis de fallos con IA",
+            description: "Hipótesis de causa raíz con evidencia del código, el historial, Sentry, Kibana y Grafana, en el propio test fallido.",
           },
           {
             title: "Base de conocimiento",
-            description:
-              "Búsqueda RAG sobre tu historial de tests y código. La plataforma recuerda lo que tu equipo olvida.",
+            description: "Un sitio aparte con artículos sobre su proyecto, escritos a partir de su código, y un chat sobre ellos.",
           },
           {
-            title: "Análisis de causa raíz",
-            description:
-              "Análisis code-aware que conecta fallos de tests con los cambios exactos que los causaron.",
+            title: "Cobertura de tests",
+            description: "Una lista de funciones construida a partir del código del proyecto y comparada con sus tests.",
           },
           {
-            title: "Explicaciones con IA",
-            description:
-              "Explicaciones claras y contextuales de fallos complejos — sin descifrar stack traces solo.",
+            title: "Búsqueda en el código y MCP",
+            description: "Indexe directorios locales y repositorios Git y consúltelos desde el IDE por MCP.",
           },
           {
-            title: "Coverage Intelligence",
-            description:
-              "Comprende qué cubren realmente tus tests y dónde están las brechas críticas.",
+            title: "Self-hosted y extensible",
+            description: "Se ejecuta en su servidor, el código es público y hay un SDK de extensiones.",
           },
         ],
       },
       howItWorksTitle: "Cómo funciona",
       howItWorksSteps: [
         {
-          title: "Recolectar resultados",
-          description:
-            "Ingesta automática de datos desde tus pipelines CI/CD.",
+          title: "Recoger resultados",
+          description: "Su CI/CD sube los resultados mediante la API.",
         },
         {
-          title: "Analizar y estructurar",
-          description:
-            "Parsear, indexar y conectar resultados con el contexto de tu código.",
+          title: "Estructurar",
+          description: "Los resultados se organizan en ejecuciones, suites e historial.",
         },
         {
-          title: "Generar razonamiento",
-          description:
-            "Producir hipótesis de causa raíz y explicaciones basadas en evidencia.",
+          title: "Investigar",
+          description: "Pasos, adjuntos y trazas a mano; la IA con su propio modelo es opcional.",
         },
         {
-          title: "Entregar insights",
-          description:
-            "Comprensión accionable para tu equipo en tiempo real.",
+          title: "Compartir",
+          description: "Paneles y notificaciones.",
         },
       ],
-      differentiationTitle: "Más allá de los reportes",
-      differentiationDescription:
-        "Las herramientas tradicionales muestran datos. Veriqorn te ayuda a entenderlos.",
+      differentiationTitle: "Más que un solo informe",
+      differentiationDescription: "Un informe muestra una ejecución. Veriqorn conecta las ejecuciones entre sí.",
       differentiationPoints: [
         {
-          before: "Reportes",
-          after: "Razonamiento",
-          description:
-            "Más que visualizar resultados. Entiende por qué fallan los tests y qué hacer al respecto.",
+          before: "Informes",
+          after: "Contexto",
+          description: "Pasos, adjuntos, trazas e historial en un solo lugar.",
         },
         {
           before: "Historial",
-          after: "Comprensión",
-          description:
-            "Deja de revisar ejecuciones pasadas. Obtén insights estructurados que conectan pasado y presente.",
+          after: "Patrones",
+          description: "Vea cómo se ha comportado un test de una ejecución a otra.",
         },
         {
           before: "Datos",
           after: "Conocimiento",
-          description:
-            "Los datos crudos se desvanecen. El conocimiento se acumula. Construye una comprensión creciente de tu suite de tests.",
+          description: "Indexe su código para que el modelo lo use al explicar un fallo.",
         },
       ],
-      pricingTitle: "Precios",
-      pricingDescription:
-        "Empieza gratis. Agrega capacidades de razonamiento cuando tu equipo esté listo.",
-      freePlan: {
-        title: "Community",
-        description: "Test intelligence básico para equipos que están empezando.",
-        price: "$0",
-        cta: "Comenzar gratis",
-        features: [
-          "Ingesta ilimitada de resultados de tests",
-          "Historial de ejecuciones y análisis de tendencias",
-          "Explicaciones básicas de fallos",
-          "Integraciones y notificaciones",
-        ],
-      },
-      proPlan: {
-        title: "Enterprise",
-        description:
-          "Motor de razonamiento completo con base de conocimiento, analisis code-aware y licencia sin conexion.",
-        price: "A consultar",
-        subtitle: "/ equipo",
-        badge: "Recomendado",
-        cta: "Contáctanos",
-        features: [
-          "Todo lo incluido en Community",
-          "Razonamiento profundo de fallos con análisis de causa raíz",
-          "Base de conocimiento RAG",
-          "Indexación code-aware de repositorios",
-          "Conectores de evidencia y coverage intelligence",
-        ],
-      },
-      comparison: {
-        title: "Community vs Enterprise",
-        description:
-          "Community es la plataforma base abierta. Enterprise desbloquea las capacidades comerciales de razonamiento.",
-        featureColumn: "Funcionalidad",
-        freeColumn: "Community",
-        proColumn: "Enterprise",
-        rows: [
-          { feature: "Ingesta y visualización de resultados", free: true, pro: true },
-          { feature: "Historial de ejecuciones y análisis de tendencias", free: true, pro: true },
-          { feature: "Notificaciones (Slack / Telegram / Webhook)", free: true, pro: true },
-          { feature: "Razonamiento profundo de fallos", free: false, pro: true },
-          { feature: "Indexación de repositorios + base de conocimiento", free: false, pro: true },
-          { feature: "Coverage Intelligence", free: false, pro: true },
-          { feature: "Conectores de evidencia", free: false, pro: true },
-        ],
-      },
       quickBlocks: {
         quickStartTitle: "Inicio rápido",
-        quickStartDescription:
-          "Despliega y comienza a ingestar resultados en minutos.",
-        scaleTitle: "Escala con confianza",
-        scaleDescription:
-          "Pasa a Enterprise cuando tu equipo necesite razonamiento más profundo y base de conocimiento.",
+        quickStartDescription: "Despliegue con Docker Compose y empiece a recibir resultados.",
+        openSourceTitle: "Open source",
+        openSourceDescription: "El código fuente y los archivos de instalación son públicos en GitHub.",
         docsTitle: "Documentación",
-        docsDescription:
-          "Guías técnicas de instalación, configuración e integración.",
-        docsCta: "Abrir docs",
+        docsDescription: "Guías técnicas de instalación, configuración e integración.",
       },
-      pilot: {
-        title: "¿Listo para entender tus tests?",
-        description:
-          "Comienza a construir conocimiento desde tus resultados de tests hoy. Gratis para empezar, potente para escalar.",
-        cta: "Comenzar",
+      finalCta: {
+        title: "¿Listo para comprender sus tests?",
+        description: "Instale Veriqorn en su propio servidor y suba los primeros resultados.",
+        cta: "Empezar",
       },
+    },
+    pricing: {
+      title: "Precios",
+      description: "Veriqorn es de código abierto: si lo instala usted mismo, todas las funciones son gratis. Solo son de pago nuestros servicios de adopción y soporte.",
+      availableTitle: "Disponible ahora",
+      plans: [
+        {
+          name: "Self-hosted",
+          price: "$0",
+          description: "Usted lo instala y lo mantiene. Las preguntas, en GitHub.",
+          features: [
+            "Todas las funciones, incluidas la IA, la base de conocimiento y la cobertura",
+            "Sin límites de proyectos, usuarios ni ejecuciones",
+            "Código abierto, Apache-2.0",
+            "Solo paga su infraestructura y los servicios externos que elija",
+          ],
+        },
+        {
+          name: "Piloto",
+          price: "A consultar",
+          description: "Dos semanas para comprobar el valor en sus propios fallos.",
+          features: [
+            "Un proyecto y un CI con Allure",
+            "Una fuente de contexto, por ejemplo Sentry",
+            "Un modelo local o su clave de proveedor",
+            "Una breve formación y un informe con mediciones",
+          ],
+        },
+        {
+          name: "Enterprise Support",
+          price: "A consultar",
+          description: "Soporte anual de su instalación.",
+          features: [
+            "Ayuda con las actualizaciones",
+            "Consultas con ingenieros",
+            "Tiempo de respuesta acordado en el contrato",
+            "El mismo producto que el código abierto",
+          ],
+        },
+      ],
+      installCta: "Instalar",
+      contactCta: "Escríbanos",
+      plannedTitle: "Planificado",
+      plannedDescription: "Estos servicios aún no existen. Self-hosted funciona sin ellos.",
+      plannedBadge: "Planificado",
+      planned: [
+        {
+          name: "Managed Private",
+          description: "Operamos la instalación dentro de su red. Usted paga la infraestructura.",
+        },
+        {
+          name: "Cloud",
+          description: "Alojamos Veriqorn y nos ocupamos de actualizaciones, monitorización y recuperación.",
+        },
+        {
+          name: "Veriqorn AI",
+          description: "Acceso gestionado a modelos con presupuesto y registro de consumo, también desde self-hosted.",
+        },
+        {
+          name: "Proyectos a medida",
+          description: "Migración, un conector, formación o un cambio de código abierto acordado, con presupuesto.",
+        },
+      ],
+      note: "El alcance y el precio de los servicios de pago se acuerdan en cada caso. No es una oferta pública.",
     },
     docs: {
       title: "Docs para desarrolladores",
@@ -764,9 +766,9 @@ export const messages: Record<Language, AppMessages> = {
       backToDocs: "Volver a docs",
     },
     seo: {
-      homeTitle: "Veriqorn — Verified Quality Reasoning",
+      homeTitle: "Veriqorn — test intelligence de código abierto",
       homeDescription:
-        "Plataforma de test intelligence que convierte resultados en razonamiento. Comprende fallos, construye conocimiento, toma mejores decisiones.",
+        "Plataforma de código abierto y self-hosted para resultados de pruebas: ejecuciones, historial, paneles, análisis de fallos con IA, base de conocimiento y cobertura.",
       docsTitle: "Veriqorn Docs — Guías para desarrolladores",
       docsDescription:
         "Documentación técnica de Veriqorn: instalación, configuración de IA, indexación de repositorios y conectores de evidencia.",

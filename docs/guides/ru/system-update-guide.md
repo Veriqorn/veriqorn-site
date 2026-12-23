@@ -1,183 +1,87 @@
-# Обновление платформы (Self-hosted)
+# Обновление платформы (self-hosted)
 
-Этот гайд описывает, как обновлять Veriqorn в self-hosted Docker-окружении без потери данных.
-
-Для обычных обновлений используйте **Настройки → Обновления платформы** после
-однократной настройки агента ниже. Ручной сценарий в этом гайде нужен для
-контролируемого обслуживания, фиксации конкретного Community-релиза или
-восстановления.
+Как обновить установку, сделанную по [быстрому старту](./quick-start-installation.md), не потеряв данные. Команды выполняйте в `veriqorn/deploy` в POSIX-оболочке.
 
 ---
 
 ## Что меняется при обновлении
 
-При обновлении Docker заменяет контейнеры приложения (`backend`, `frontend`) новыми образами.
+Docker заменяет контейнеры сервера и обоих сайтов. Данные остаются в томах Docker:
 
-При этом данные не удаляются, потому что они живут в Docker volumes:
+- PostgreSQL: `veriqorn-rust-postgres-data` или значение `VERIQORN_POSTGRES_VOLUME`
+- Объектное хранилище: `veriqorn-rust-minio-data` или значение `VERIQORN_MINIO_VOLUME`
 
-- данные PostgreSQL: volume из `VERIQORN_POSTGRES_VOLUME` (по умолчанию `veriqorn-postgres-data`)
-- данные MinIO: volume из `VERIQORN_MINIO_VOLUME` (по умолчанию `veriqorn-minio-data`)
-
-Данные удаляются только если вы явно удалите volumes, например через `docker compose down -v`.
+Данные удаляются, только если вы удалите тома, например командой `docker compose down -v`.
 
 ---
 
-## Предварительные требования
-
-- Развёрнутая платформа на основе `docker-compose.yml`
-- Доступ к `.env`
-- Достаточно свободного места для резервных копий
-
-Для канонического набора переменных окружения ориентируйтесь на `veriqorn/deploy/.env.example`.
-
----
-
-## Шаг 1 - Создайте резервные копии
-
-Создайте локальную директорию под backup:
+## Шаг 1 — Резервная копия
 
 ```bash
 mkdir -p backups
+docker compose --env-file .env.rust -f compose.rust-server.yml exec -T postgres \
+  pg_dump -U postgres -Fc test_ops > backups/veriqorn.dump
+docker compose --env-file .env.rust -f compose.rust-server.yml cp minio:/data backups/minio-data
 ```
 
-### 1.1 Резервная копия PostgreSQL
+Если вы меняли `POSTGRES_USER` или `POSTGRES_DB`, подставьте свои значения. Сохраните и копию `.env.rust`: без `VERIQORN_STORAGE_ENCRYPTION_KEY` сохранённые учётные данные не прочитать.
+
+---
+
+## Шаг 2 — Обновление
 
 ```bash
-docker compose --env-file .env -f docker-compose.yml exec -T postgres \
-  pg_dump -U postgres test_ops > backups/postgres_pre_update.sql
+git pull
+docker compose --env-file .env.rust -f compose.rust-server.yml up -d --build
 ```
 
-Если у вас в `.env` используются другие имя БД или пользователь, подставьте их вместо `postgres` и `test_ops`.
+Без `--build` Compose оставит старые образы. Схему базы сервер меняет при запуске.
 
-### 1.2 Резервная копия MinIO
+### С опубликованными образами
+
+Релизы после v0.2.40 публикуют образы. Укажите их и релиз в `.env.rust`, как описано в [инструкции по установке](https://github.com/Veriqorn/veriqorn/blob/main/deploy/RUST-SERVER.md), затем:
 
 ```bash
-docker compose --env-file .env -f docker-compose.yml cp \
-  minio:/data backups/minio_data_pre_update
+docker compose --env-file .env.rust -f compose.rust-server.yml pull
+docker compose --env-file .env.rust -f compose.rust-server.yml up -d --no-build
 ```
 
 ---
 
-## Шаг 2 - Выберите версию для ручного обновления (дополнительно)
-
-Укажите версию платформы в `.env`:
-
-```env
-PLATFORM_VERSION=v1.2.0
-```
-
-Если оставить `latest`, при обновлении будет скачиваться последний опубликованный образ.
-
----
-
-## Шаг 3 - Загрузите и примените ручное обновление
+## Шаг 3 — Проверка
 
 ```bash
-docker compose --env-file .env -f docker-compose.yml pull
-docker compose --env-file .env -f docker-compose.yml up -d
+docker compose --env-file .env.rust -f compose.rust-server.yml ps
+docker compose --env-file .env.rust -f compose.rust-server.yml logs server --tail 200
 ```
 
-Что произойдёт:
+Войдите и убедитесь, что запуски и вложения на месте.
 
-- новые образы будут скачаны из GHCR
-- контейнеры будут пересозданы с новой версией
-- существующие volumes PostgreSQL и MinIO будут переиспользованы
-- backend выполнит миграции БД при старте
-
----
-
-## Шаг 4 - Проверьте результат
-
-```bash
-docker compose --env-file .env -f docker-compose.yml ps
-docker compose --env-file .env -f docker-compose.yml logs backend --tail 200
-```
-
-После этого проверьте в UI:
-
-- вход в систему работает
-- исторические прогоны на месте
-- вложения и артефакты открываются
-- статус лицензии Enterprise AI сохранился, если она используется
+Агента обновлений нет, поэтому из веб-интерфейса обновление не ставится.
 
 ---
 
 ## Откат
 
-Если что-то пошло не так:
-
-1. Верните предыдущую версию в `.env`, например `PLATFORM_VERSION=v1.1.0`.
-2. Выполните:
+Новая версия могла изменить базу, поэтому старой версии нужна резервная копия.
 
 ```bash
-docker compose --env-file .env -f docker-compose.yml pull
-docker compose --env-file .env -f docker-compose.yml up -d
+docker compose --env-file .env.rust -f compose.rust-server.yml stop server
+git checkout <предыдущий коммит или тег>
 ```
 
-Если для отката требуется восстановление данных, используйте резервные копии из шага 1.
-
----
-
-## Восстановление
-
-### Восстановить PostgreSQL из SQL-дампа
+Следующие команды удаляют текущую базу и загружают копию. Всё, что записано после копии, будет потеряно.
 
 ```bash
-cat backups/postgres_pre_update.sql | \
-docker compose --env-file .env -f docker-compose.yml exec -T postgres \
-  psql -U postgres test_ops
-```
-
-### Восстановить данные MinIO
-
-```bash
-docker compose --env-file .env -f docker-compose.yml cp \
-  backups/minio_data_pre_update/. minio:/data
+docker compose --env-file .env.rust -f compose.rust-server.yml exec -T postgres \
+  sh -c 'dropdb -U postgres test_ops && createdb -U postgres test_ops'
+docker compose --env-file .env.rust -f compose.rust-server.yml exec -T postgres \
+  pg_restore -U postgres -d test_ops < backups/veriqorn.dump
+docker compose --env-file .env.rust -f compose.rust-server.yml up -d --build
 ```
 
 ---
 
-## Лицензия Enterprise AI при обновлении
+## Старые установки
 
-Файл лицензии Enterprise AI не «зашит» в Docker-образ.
-
-- публичный ключ Veriqorn для проверки уже встроен в Enterprise-образ
-- подписанный license envelope загружается из read-only монтирования `VERIQORN_LICENSE_FILE` или сохраняется через административный endpoint активации
-
-Пока база данных сохраняется, состояние лицензии тоже сохраняется.
-
----
-
-## Чеклист безопасности
-
-- Не запускайте `docker compose down -v`, если не хотите намеренно стереть все данные.
-- Не переименовывайте и не удаляйте `VERIQORN_POSTGRES_VOLUME` / `VERIQORN_MINIO_VOLUME`, если специально не делаете миграцию хранилища.
-- Храните `.env` в системе резервного копирования и управления секретами.
-- Делайте регулярные backup PostgreSQL и MinIO перед production-обновлениями.
-- Для production лучше использовать фиксированные release tags, а не `latest`.
-
----
-
-## Рекомендуемый путь: обновление из интерфейса
-
-Администратор платформы может запускать обычные обновления в **Настройки → Обновления платформы**. Первичную настройку выполняет доверенный оператор сервера.
-
-Добавьте в `.env` уникальный секрет; не используйте повторно `JWT_SECRET`, пароль базы данных или секрет другой установки:
-
-```env
-PLATFORM_UPDATE_AGENT_TOKEN=замените-на-случайный-секрет-длиной-не-менее-32-символов
-```
-
-Затем один раз пересоздайте установку, чтобы Docker создал закрытый сервис `update-agent`:
-
-```bash
-docker compose --env-file .env -f docker-compose.yml up -d
-```
-
-Агент не публикуется через порт хоста. Он выбирает последний стабильный релиз, загружает образы Veriqorn, записывает их неизменяемые digest, обновляет `PLATFORM_VERSION`, пересоздаёт сервисы приложения и ждёт health check backend. Томы PostgreSQL и MinIO сохраняются.
-
-1. Откройте **Настройки → Обновления платформы**.
-2. Проверьте доступный релиз и заметки к нему.
-3. Нажмите **Установить обновление** и дождитесь статуса задачи.
-
-Только агент обновлений имеет доступ к Docker socket, а он эквивалентен root-доступу к серверу. Не публикуйте агент через reverse proxy или порт хоста, ограничьте доступ к `.env` и смените `PLATFORM_UPDATE_AGENT_TOKEN` при возможной утечке. При неудачном health check автоматического rollback нет: релиз мог применить необратимую миграцию. Используйте резервные копии и процедуру восстановления выше.
+Установка на `docker-compose.yml` переводится один раз. Следуйте [инструкции по установке](https://github.com/Veriqorn/veriqorn/blob/main/deploy/RUST-SERVER.md).

@@ -7,7 +7,7 @@ The public website reads the latest product version from this file in the
 docs/releases/latest.json
 ```
 
-Publish it from the Community release workflow after the Docker images
+Publish it from the image release workflow after the Docker images
 have been released. It must contain only public information:
 
 ```json
@@ -22,6 +22,6 @@ Store the public, customer-facing release notes alongside it as
 `docs/releases/v0.2.34.md`. Do not copy private repository URLs, internal issue
 references, security details, or implementation notes into either file.
 
-The Community release commit updates the versioned markdown file and
+The release commit updates the versioned markdown file and
 `docs/releases/latest.json` before the release tag is pushed. The site displays
 its built-in version if the manifest cannot be fetched.

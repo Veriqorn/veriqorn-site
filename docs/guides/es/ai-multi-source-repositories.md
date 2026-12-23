@@ -1,77 +1,38 @@
-# Configuración de repositorios multi-fuente
+# Varias fuentes de repositorios
 
-Veriqorn permite indexar código desde múltiples fuentes para el análisis con IA: rutas locales, carpetas de red y repositorios Git remotos (GitHub, GitLab, Bitbucket, Azure DevOps).
+Un índice puede combinar directorios locales y repositorios Git por HTTPS.
 
----
+> **Disponibilidad.** Las funciones de IA vienen con la instalación del [inicio rápido](./quick-start-installation.md). Las imágenes de la versión v0.2.40 y anteriores no las incluyen.
 
-## 1) Tipos de fuente compatibles
+## Repositorios remotos
 
-| Tipo | Descripción | Autenticación |
-|---|---|---|
-| **Local Path** | Ruta relativa en el servidor | No |
-| **Network Path** | Ruta UNC o carpeta de red | No |
-| **GitHub** | Repositorio público o privado | Token para privados |
-| **GitLab** | Repositorio público o privado | Token para privados |
-| **Bitbucket** | Repositorio público o privado | Token para privados |
-| **Azure DevOps** | Repositorio Git en Azure DevOps | Token obligatorio |
-
----
-
-## 2) Configuración por UI
-
-Antes de añadir rutas locales, configure los directorios que el backend puede leer. Las rutas fuera de esta lista se rechazan:
-
-```env
-LOCAL_REPOSITORY_ROOTS=/srv/veriqorn/repositories,/srv/veriqorn/shared-code
-```
-
-Para importar resultados Allure desde una carpeta existente, use un directorio raíz separado:
-
-```env
-ALLURE_IMPORT_ROOT=/srv/veriqorn/imports
-```
-
-1. Abra **Settings > AI Analysis > Repository context**.
-2. Haga clic en **Add repository**.
-3. Seleccione el **Source type**.
-4. Complete los campos (URL, token, branch, subfolder).
-5. Haga clic en **Save Changes**.
-6. Ejecute **Index Repositories**.
-
----
-
-## 3) Configuración por API
+Añada el host Git a `OUTBOUND_ALLOWED_HOSTS`. El servidor lee un commit por HTTPS y no escribe ningún clon en disco.
 
 ```bash
-curl -X POST http://localhost:3001/settings/aiAnalysisRepositories \
+curl -b veriqorn.cookies -X POST http://localhost:8080/api/v1/settings/aiAnalysisRepositories \
   -H "Content-Type: application/json" \
-  -b "auth_token=<jwt>" \
-  -d '{
-    "value": [
-      {
-        "id": "github-backend",
-        "name": "Backend (GitHub)",
-        "sourceType": "github",
-        "url": "https://github.com/myorg/backend",
-        "authToken": "ghp_xxxxxxxxxxxx",
-        "branch": "main"
-      }
-    ]
-  }'
+  -d '{"value":[
+    {"id":"app","sourceType":"local","localPath":"/sources/app"},
+    {"id":"tests","sourceType":"github","url":"https://github.com/acme/tests.git","branch":"main","authType":"token","authToken":"YOUR_TOKEN"}
+  ]}'
 ```
 
----
+| Campo | Descripción |
+|-------|-------------|
+| `sourceType` | `local`, `github`, `gitlab`, `bitbucket`, `azure-devops` o `network` |
+| `url` | Dirección HTTPS de clonado de un repositorio remoto |
+| `localPath` | Directorio dentro de `LOCAL_REPOSITORY_ROOTS` |
+| `branch` | Rama que se lee |
+| `authType` | `token` con `authToken`, o `basic` con `authUsername` y `authPassword` |
 
-## 4) Seguridad
+Las credenciales se guardan cifradas y no se devuelven. El valor sustituye toda la lista; una entrada guardada sin su credencial conserva la anterior mientras su dirección no cambie.
 
-- Los tokens se **cifran en la base de datos** (AES-256-GCM).
-- Los tokens solo se inyectan en la URL de clonación en memoria.
-- Las credenciales no se escriben en disco ni en logs.
+## Probar un repositorio
 
----
+```bash
+curl -b veriqorn.cookies -X POST http://localhost:8080/api/v1/ai/repositories/test-connections \
+  -H "Content-Type: application/json" \
+  -d '{"sourceType":"github","url":"https://github.com/acme/tests.git","branch":"main"}'
+```
 
-## Guías relacionadas
-
-- [Descripción del módulo AI](./ai-module-overview.md)
-- [Indexación de repositorios](./ai-repository-indexing.md)
-- [Configuración de Qdrant](./ai-vector-db-setup.md)
+Después ejecute un [trabajo de indexación](./ai-repository-indexing.md).

@@ -35,8 +35,11 @@ VITE_SITE_URL=https://your-domain.example
 If not set, the site falls back to `https://veriqorn.vercel.app`.
 
 Set `VITE_PLATFORM_VERSION` during a site deployment to override the built-in
-platform version (`v0.2.34`). For automated public release metadata, see
+platform version. For automated public release metadata, see
 [`docs/public-release-manifest.md`](docs/public-release-manifest.md).
+
+Set `VITE_CONTACT_EMAIL` to change the address behind the contact buttons of the
+pricing page.
 
 ## Deployment
 Recommended targets: Vercel or Cloudflare Pages.

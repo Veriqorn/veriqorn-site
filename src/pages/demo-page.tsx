@@ -346,7 +346,8 @@ export function DemoPage() {
             <div className="mt-6 mb-5 rounded-xl border border-[#d9d0c4] bg-white/95 px-4 py-3 text-sm text-slate-600 shadow-[0_18px_50px_-28px_rgba(15,23,42,0.28)]">
               <span className="font-bold text-[#172337]">Demo workspace.</span>{" "}
               Explore freely — all launches, tests, and AI insights are
-              simulated.
+              simulated. The AI screens are illustrations: today the AI
+              features are available through the API only.
             </div>
             {view === "launches" ? (
               <LaunchesPageDemo
@@ -2057,9 +2058,6 @@ function SettingsDemo({ panel }: { panel: string }) {
                 <p className="text-sm font-semibold text-[#172337]">
                   AI capabilities
                 </p>
-                <p className="mt-2 text-sm text-slate-600">
-                  Enterprise AI active
-                </p>
                 <select className="mt-3 w-full rounded-lg border border-[#d9d0c4] bg-white px-3 py-2 text-sm">
                   <option>OpenAI</option>
                   <option>Azure OpenAI</option>
@@ -2362,7 +2360,7 @@ function PlatformKnowledgeBase({
           </span>
           <span>
             <span className="block text-[10px] font-semibold tracking-[.2em] text-slate-500">
-              VERIQORN ENTERPRISE AI
+              VERIQORN AI
             </span>
             <span className="block text-xl font-semibold">Knowledge Base</span>
           </span>
@@ -2443,38 +2441,6 @@ function PlatformSettingsDemo() {
   const content =
     section === "general" ? (
       <div className="space-y-5">
-        <section className={card}>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h3 className="text-lg font-semibold text-[#181f2d]">
-                Plan & license
-              </h3>
-              <p className="mt-1 text-sm text-slate-500">
-                Your current Veriqorn plan and AI license status.
-              </p>
-            </div>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700">
-              Enterprise AI active
-            </span>
-          </div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            {[
-              ["LICENSE ID", "demo-license"],
-              ["CUSTOMER", "Demo organisation"],
-              ["EXPIRES", "Dec 31, 2029"],
-            ].map(([label, value]) => (
-              <div
-                key={label}
-                className="rounded-2xl border border-[#d5deea] p-3"
-              >
-                <p className="text-[10px] font-semibold tracking-[.18em] text-slate-500">
-                  {label}
-                </p>
-                <p className="mt-2 font-medium text-[#181f2d]">{value}</p>
-              </div>
-            ))}
-          </div>
-        </section>
         <section className={card}>
           <h3 className="text-lg font-semibold text-[#181f2d]">Brand logo</h3>
           <p className="mt-1 text-sm text-slate-500">
@@ -2703,7 +2669,6 @@ function PlatformSettingsDemo() {
           </h3>
           <div className="mt-4 flex flex-wrap gap-2">
             {[
-              "Enterprise AI active",
               "analysis",
               "indexing",
               "retrieval",

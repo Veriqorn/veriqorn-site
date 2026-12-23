@@ -1,76 +1,46 @@
-# AI-модуль - Обзор
+# AI-функции — обзор
 
-Veriqorn Enterprise включает опциональные AI-возможности: интеллектуальный анализ сбоев, code-aware оценку тестового покрытия и автоматические рекомендации по пробелам.
+Veriqorn — open source, и AI-функции входят в этот код: анализ падений, поиск по исходникам, чат с вашей языковой моделью и MCP-сервер.
 
-## Редакции
+> **Доступность.** AI-функции входят в установку из [быстрого старта](./quick-start-installation.md). В образах релиза v0.2.40 и более ранних их нет.
 
-| Функция | Community (OSS) | Enterprise |
-|---------|-------------|-----|
-| Загрузка Allure-результатов и прогоны | Да | Да |
-| Дашборд и аналитика | Да | Да |
-| Уведомления (Slack/Telegram/Webhook) | Да | Да |
-| Мультипроектность и контроль доступа | Да | Да |
-| Выборочный перезапуск тестов | Да | Да |
-| AI-анализ сбоев | - | Да |
-| Индексация репозиториев и retrieval | - | Да |
-| Коннекторы доказательств (Kibana/Sentry/Grafana) | - | Да |
-| Coverage Intelligence | - | Да |
+## Где это настраивается
 
-## Руководства
+Установите Veriqorn по [быстрому старту](./quick-start-installation.md). В веб-интерфейсе есть такие экраны:
 
-1. [Лицензия Enterprise AI](./ai-pro-license.md) - активация AI-функций
-2. [LLM Connection](./ai-llm-connection.md) - подключение LLM-провайдера
-3. [Repository Indexing](./ai-repository-indexing.md) - индексация вашей кодовой базы
-4. [Auto-Indexing](./ai-auto-indexing.md) - автоматическая переиндексация по коммитам
-5. [Knowledge Base Chat](./ai-knowledge-base-chat.md) - вопросы по вашему коду
-6. [MCP Server](./ai-mcp-server.md) - запросы к индексированному коду из Claude Code / VS Code
-7. [Evidence Connectors](./ai-evidence-connectors.md) - подключение Kibana, Sentry, Grafana
-8. [Coverage Intelligence](./ai-coverage-intelligence.md) - настройка оценки покрытия
-9. [AI Vector DB Setup](./ai-vector-db-setup.md) - настройка PostgreSQL + Qdrant для retrieval
+| Где | Что там делают |
+|-----|----------------|
+| **Settings → AI Analysis** | Подключают модель, добавляют репозитории, индексируют их, подключают источники доказательств |
+| **Settings → Auto-Indexing** | Настраивают переиндексацию при изменениях, генерируют базу знаний |
+| Упавший тест в запуске | Читают анализ и задают уточняющие вопросы |
+| **Coverage** | Строят инвентарь и читают отчёт |
+| **Knowledge Base** | Отдельный сайт со статьями и чатом |
 
-## Быстрый старт
+В примерах AI-руководств используется адрес по умолчанию `http://localhost:8080`.
+
+## Вход для работы с API
 
 ```bash
-# 1. Задайте переменные окружения развёртывания
-AI_ANALYSIS_DEFAULT_MODE=pro_self_hosted
-AI_ANALYSIS_MONOREPO_ROOT=/path/to/your/project
-
-# 2. Получите JSON-запрос активации, отправьте его в Veriqorn и импортируйте выданную лицензию
-GET /api/v1/edition/license-activation-request
-POST /api/v1/edition/license-activations
-
-# 3. Проверьте capabilities
-GET /ai-analysis/capabilities
-
-# 4. Запустите индексацию репозиториев
-POST /ai-analysis/index/repositories
-
-# 5. Откройте Coverage Intelligence в UI
-# /projects/{projectId}/coverage
+curl -c veriqorn.cookies -X POST http://localhost:8080/api/v1/auth/session \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"YOUR_PASSWORD"}'
 ```
 
-Задавайте параметры развёртывания в Enterprise environment-файле. Публичный ключ проверки уже встроен в Enterprise-образ; issuer-ключ в `.env` добавлять не нужно.
+AI-настройки меняет администратор в такой сессии.
 
-## Retrieval Operations
+## Что есть
 
-Рекомендуемый порядок rollout для self-hosted Enterprise:
+| Функция | Руководство |
+|---------|-------------|
+| Подключение языковой модели | [Подключение LLM](./ai-llm-connection.md) |
+| Индекс исходного кода и поиск | [Индексация репозиториев](./ai-repository-indexing.md) |
+| Удалённые Git-репозитории | [Несколько источников](./ai-multi-source-repositories.md) |
+| Индексация при изменениях | [Автоматическая переиндексация](./ai-auto-indexing.md) |
+| Анализ падений с доказательствами | [Коннекторы доказательств](./ai-evidence-connectors.md) |
+| Чат и статьи базы знаний | [Чат и база знаний](./ai-knowledge-base-chat.md) |
+| Доступ из IDE | [MCP-сервер](./ai-mcp-server.md) |
+| Отчёт о покрытии | [Покрытие](./ai-coverage-intelligence.md) |
 
-1. Начните с `aiAnalysisVectorProvider=lexical-fallback`.
-2. Переиндексируйте репозитории после включения code-aware chunk metadata.
-3. Переключитесь на поддерживаемый vector provider в staging (`memory`, `in-memory`, `local-ann`).
-4. Проверьте качество retrieval и latency на сценариях с упавшими тестами.
-5. Отслеживайте fallback ratio и warnings перед production rollout.
+## Исходящие запросы
 
-Текущий hybrid retrieval stack:
-
-- BM25 lexical channel
-- ANN/vector channel, включая `qdrant`
-- path/symbol hint channels
-- symbol-graph expansion channel
-- optional reranker stage
-- reciprocal rank fusion (RRF)
-
-Rollback:
-
-- верните `aiAnalysisVectorProvider=lexical-fallback`
-- переиндексируйте репозитории, если между версиями менялась схема индекса
+Сервер не отправляет ничего на хост, которого нет в `OUTBOUND_ALLOWED_HOSTS`. Пустое значение блокирует языковую модель, коннекторы и удалённые репозитории. Языковая модель получает фрагменты ваших падений и исходников, поэтому выбирайте провайдера с учётом этого или используйте локальную модель.

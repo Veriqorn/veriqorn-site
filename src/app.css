@@ -163,7 +163,7 @@ layer(base);
   }
 
   /* Coverage now uses the shared page header for its actions, just like the
-     installed Enterprise frontend. */
+     installed frontend extension. */
   & [data-demo-view='coverage'] > .space-y-4 > section:first-child {
     display: none;
   }
@@ -225,7 +225,7 @@ layer(base);
 
 @utility space-y-4 {
   /* Coverage now uses the shared page header for its actions, just like the
-     installed Enterprise frontend. */
+     installed frontend extension. */
   .demo-platform [data-demo-view='coverage'] > & > section:first-child {
     display: none;
   }

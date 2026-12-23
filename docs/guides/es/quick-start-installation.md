@@ -1,248 +1,111 @@
-# Inicio Rapido — Guia de Instalacion
+# Inicio rápido — instalación
 
-Veriqorn se distribuye como imagenes Docker preconstruidas en GitHub Container Registry (GHCR). Puede tener la plataforma Community funcionando en menos de cinco minutos con un solo comando `docker compose`.
-
----
-
-## Requisitos previos
-
-- **Docker** 20.10+ y **Docker Compose** v2 (o el plugin `docker-compose`).
-- Puertos **3000**, **3001**, **5432**, **9000**, **9001** disponibles en el host.
-- Al menos **2 GB** de RAM libre para todos los servicios.
-
-No se requieren otras dependencias — el archivo compose incluye PostgreSQL, MinIO (almacenamiento compatible con S3) e inicializacion automatica de buckets.
+Veriqorn es de código abierto. La instalación se compila desde el repositorio público con una sola orden de Docker Compose: el servidor, la interfaz web, el sitio de la base de conocimiento, PostgreSQL, el almacenamiento de objetos y Caddy.
 
 ---
 
-## Paso 1 — Descargar los archivos de instalacion
+## Requisitos
 
-Descargue el archivo compose de instalacion y el ejemplo de entorno desde el repositorio:
+- **Docker** con **Docker Compose** 2.24 o posterior, y **Git**.
+- Los puertos **8080**, **8443** y **5174** libres.
 
-```bash
-curl -fsSLO https://raw.githubusercontent.com/Veriqorn/veriqorn/main/deploy/docker-compose.yml
-curl -fsSLO https://raw.githubusercontent.com/Veriqorn/veriqorn/main/deploy/.env.example
-curl -fsSLO https://raw.githubusercontent.com/Veriqorn/veriqorn/main/deploy/Caddyfile
-curl -fsSLO https://raw.githubusercontent.com/Veriqorn/veriqorn/main/deploy/preflight.ps1
-curl -fsSLO https://raw.githubusercontent.com/Veriqorn/veriqorn/main/deploy/preflight.sh
-```
-
-O copielos manualmente desde el directorio `veriqorn/deploy`: `docker-compose.yml` y `.env.example`.
+El primer arranque compila las imágenes desde el código y tarda varios minutos.
 
 ---
 
-## Paso 2 — Crear el archivo de entorno
-
-Cree `.env` junto al archivo compose a partir del ejemplo publicado:
+## Paso 1 — Obtenga el código
 
 ```bash
-cp .env.example .env
+git clone https://github.com/Veriqorn/veriqorn.git
+cd veriqorn/deploy
 ```
-
-> **Importante:** Reemplace `JWT_SECRET` y establezca un par unico de
-> `BACKEND_BOOTSTRAP_ADMIN_EMAIL` / `BACKEND_BOOTSTRAP_ADMIN_PASSWORD` para el
-> primer administrador. La plataforma no crea usuarios predeterminados.
-
-### Referencia de variables de entorno
-
-| Variable | Valor por defecto | Descripcion |
-|----------|-------------------|-------------|
-| `JWT_SECRET` | *(obligatorio)* | Clave secreta para firmar tokens JWT |
-| `BACKEND_BOOTSTRAP_ADMIN_EMAIL` | *(obligatorio en el primer inicio)* | Email del primer administrador para una base vacia |
-| `BACKEND_BOOTSTRAP_ADMIN_PASSWORD` | *(obligatorio en el primer inicio)* | Contrasena unica de 12+ caracteres para ese administrador |
-| `PLATFORM_VERSION` | `latest` | Etiqueta de imagen Docker (`latest`, `v0.2.40`, etc.) |
-| `POSTGRES_USER` | `postgres` | Usuario de PostgreSQL |
-| `POSTGRES_PASSWORD` | *(obligatorio)* | Contrasena de PostgreSQL |
-| `POSTGRES_DB` | `test_ops` | Nombre de la base de datos |
-| `POSTGRES_HOST_PORT` | `5432` | Puerto de PostgreSQL expuesto en el host |
-| `VERIQORN_POSTGRES_VOLUME` | `veriqorn-postgres-data` | Nombre del volumen Docker para los datos de PostgreSQL |
-| `MINIO_ROOT_USER` | `minioadmin` | Usuario administrador de MinIO |
-| `MINIO_ROOT_PASSWORD` | *(obligatorio)* | Contrasena de administrador de MinIO |
-| `MINIO_SERVICE_ACCESS_KEY` | `veriqorn-app` | Cuenta interna de MinIO solo para el backend |
-| `MINIO_SERVICE_SECRET_KEY` | *(obligatorio)* | Secreto de la cuenta MinIO del backend con privilegios minimos |
-| `MINIO_API_PORT` | `9000` | Puerto de la API de MinIO expuesto en el host |
-| `MINIO_CONSOLE_PORT` | `9001` | Puerto de la consola de MinIO expuesto en el host |
-| `VERIQORN_MINIO_VOLUME` | `veriqorn-minio-data` | Nombre del volumen Docker para el almacenamiento de objetos de MinIO |
-| `FRONTEND_PORT` | `3000` | Puerto del frontend expuesto en el host |
-| `BACKEND_PORT` | `3001` | Puerto del backend expuesto en el host |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:3001` | URL del backend visible para el navegador |
-| `NEXT_PUBLIC_KB_URL` | `http://localhost:5174` | URL del sitio standalone de Knowledge Base, si esta desplegado |
-| `FRONTEND_URL` | `http://localhost:3000` | URL del frontend para CORS |
-| `CORS_ORIGINS` | `http://localhost:3000` | Origenes del navegador permitidos para el backend |
 
 ---
 
-### Verificacion de acceso a imagenes
-
-Antes de entregar la instalacion a un cliente, verifique que las imagenes
-publicadas sean legibles desde el entorno destino:
+## Paso 2 — Cree el archivo de ajustes
 
 ```bash
-docker pull ghcr.io/veriqorn/veriqorn-backend:v0.2.40
-docker pull ghcr.io/veriqorn/veriqorn-frontend:v0.2.40
+cp rust-server.env.example .env.rust
 ```
 
-Si algun pull devuelve `unauthorized`, el package de GHCR no es publico o el
-host necesita `docker login ghcr.io` con un token que pueda leer el package.
-
-### Verificacion de configuracion
-
-Antes de iniciar, valide los secretos y la configuracion de Compose sin mostrar
-ningun valor secreto:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\preflight.ps1
-```
-
-En Linux, ejecute:
+Complete los valores vacíos de `.env.rust`. Genere cada secreto por separado:
 
 ```bash
-chmod +x ./preflight.sh
-./preflight.sh
+openssl rand -hex 32      # secretos y contraseñas
+openssl rand -base64 32   # VERIQORN_STORAGE_ENCRYPTION_KEY
 ```
 
-`MINIO_SERVICE_ACCESS_KEY` es una cuenta interna del backend para artefactos,
-trazas y capturas. Los usuarios de Veriqorn no inician sesion en MinIO: el
-backend valida primero su acceso al proyecto y despues usa esta cuenta de
-servicio para acceder al almacenamiento.
-
-## Paso 3 — Iniciar la plataforma
-
-```bash
-docker compose -f docker-compose.yml up -d
-```
-
-Docker descargara las imagenes desde GHCR e iniciara todos los servicios. El primer inicio puede tardar 1-2 minutos mientras se descargan las imagenes y se inicializa la base de datos.
-
-Verifique que todos los contenedores esten en ejecucion:
-
-```bash
-docker compose -f docker-compose.yml ps
-```
-
-Deberia ver cinco servicios: `frontend`, `backend`, `postgres`, `minio` y `minio-init` (termina despues de crear los buckets).
+| Variable | Descripción |
+|----------|-------------|
+| `JWT_SECRET`, `TRACE_TOKEN_SECRET` | Al menos 32 caracteres cada uno, y distintos |
+| `VERIQORN_STORAGE_ENCRYPTION_KEY` | 32 bytes aleatorios en base64. Guárdela con las copias de la base de datos |
+| `POSTGRES_PASSWORD` | Solo letras y dígitos |
+| `MINIO_ROOT_PASSWORD`, `MINIO_SERVICE_SECRET_KEY` | Contraseñas del almacenamiento de objetos |
+| `BACKEND_BOOTSTRAP_ADMIN_EMAIL` | El primer administrador |
+| `BACKEND_BOOTSTRAP_ADMIN_PASSWORD` | De 12 a 128 caracteres de al menos tres tipos: minúsculas, mayúsculas, dígitos, otros |
 
 ---
 
-### TLS de producción
+## Paso 3 — Arranque
 
-Para una instalación pública, dirija un registro DNS de su dominio al servidor
-y configure estos valores en `.env`, sustituyendo `veriqorn.example.com` por su
-dominio:
+```bash
+docker compose --env-file .env.rust -f compose.rust-server.yml up -d --build
+curl http://localhost:8080/healthz
+```
+
+Si la comprobación falla, consulte el registro:
+
+```bash
+docker compose --env-file .env.rust -f compose.rust-server.yml logs server
+```
+
+---
+
+## Paso 4 — Inicie sesión
+
+| Sitio | Dirección |
+|-------|-----------|
+| Interfaz web | `http://localhost:8080` |
+| Base de conocimiento | `http://localhost:5174` |
+
+Inicie sesión con el primer administrador. Después elimine `BACKEND_BOOTSTRAP_ADMIN_EMAIL` y `BACKEND_BOOTSTRAP_ADMIN_PASSWORD` de `.env.rust` y ejecute `up -d` de nuevo.
+
+---
+
+## Paso 5 — Envíe sus resultados
+
+Los reporters y el CI usan la misma dirección que el navegador. Consulte la [integración con CI](./test-results-ci-integration.md).
+
+---
+
+## Funciones de IA
+
+Las funciones de IA usan el modelo que usted elija: uno local o un proveedor con su clave. El servidor no envía nada a un host que no haya permitido: añada el host a `OUTBOUND_ALLOWED_HOSTS` en `.env.rust`, arranque de nuevo y conecte el modelo en **Settings → AI Analysis**. Consulte la [conexión LLM](./ai-llm-connection.md).
+
+---
+
+## Dirección pública y HTTPS
+
+Por defecto la instalación solo escucha en `127.0.0.1`. Para un nombre público indique las direcciones y Caddy obtendrá el certificado:
 
 ```env
-VERIQORN_PUBLIC_HOST=veriqorn.example.com
-FRONTEND_URL=https://veriqorn.example.com
-CORS_ORIGINS=https://veriqorn.example.com
-NEXT_PUBLIC_API_URL=https://veriqorn.example.com
-BACKEND_SECURE_COOKIES=true
-```
-
-Compruebe la configuración de producción antes de iniciar:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\preflight.ps1 -Production
-```
-
-En Linux ejecute `./preflight.sh .env --production`. Después inicie el perfil
-TLS: Caddy obtiene y renueva automáticamente el certificado. Exponga a Internet
-solo los puertos 80 y 443; mantenga backend, PostgreSQL y MinIO vinculados a
-loopback tal como está definido en el archivo Compose.
-
-```bash
-docker compose --profile tls -f docker-compose.yml up -d
-```
-
-## Paso 4 — Abrir la plataforma
-
-| Servicio | URL |
-|----------|-----|
-| **Frontend** (UI) | [http://localhost:3000](http://localhost:3000) |
-| **Backend** (API) | [http://localhost:3001](http://localhost:3001) |
-| **Consola de MinIO** | [http://localhost:9001](http://localhost:9001) |
-
-### Primer inicio de sesion
-
-Inicie sesion con el email y la contrasena establecidos en las variables de
-bootstrap. Despues del primer acceso correcto, elimine
-ambas variables de `.env`: `BACKEND_BOOTSTRAP_ADMIN_EMAIL` y
-`BACKEND_BOOTSTRAP_ADMIN_PASSWORD`. Las credenciales bootstrap se configuran
-solo como un par y se usan unicamente cuando la base de datos esta vacia.
-
----
-
-## Paso 5 — Subir sus primeros resultados
-
-Autentiquese y suba resultados de Allure para verificar la instalacion:
-
-```bash
-# 1. Create a session cookie
-curl -s -c veriqorn.cookies -X POST http://localhost:3001/api/v1/auth/session \
-  -H "Content-Type: application/json" \
-  -d '{"email":"YOUR_BOOTSTRAP_ADMIN_EMAIL","password":"YOUR_BOOTSTRAP_ADMIN_PASSWORD"}'
-
-# 2. Upload a single result file through the normalized import route
-curl -X POST http://localhost:3001/api/v1/projects/default/imports/allure-jobs \
-  -b veriqorn.cookies \
-  -F "file=@/path/to/your-result.json" \
-  -F "runName=First Run" \
-  -F "sourceKind=uploaded_file" \
-  -F "environment=local"
-
-# 3. Or upload a ZIP from CI
-curl -X POST http://localhost:3001/api/v1/projects/default/imports/allure-jobs \
-  -b veriqorn.cookies \
-  -F "file=@allure-results.zip" \
-  -F "runName=CI Run" \
-  -F "sourceKind=ci_archive" \
-  -F "branch=main"
-```
-
-Abra [http://localhost:3000](http://localhost:3000) — su ejecucion deberia aparecer en la pagina de Lanzamientos.
-
----
-
-## Persistencia de datos
-
-Las actualizaciones normales de la aplicacion no eliminan sus datos.
-
-- Los datos de PostgreSQL se almacenan en el volumen Docker definido por `VERIQORN_POSTGRES_VOLUME`.
-- Los artefactos de MinIO se almacenan en el volumen Docker definido por `VERIQORN_MINIO_VOLUME`.
-- `docker compose pull` junto con `docker compose up -d` recrea los contenedores, pero reutiliza esos volumenes.
-
-Solo `docker compose down -v` elimina los datos persistidos de la aplicacion.
-
----
-
-## Detencion y limpieza
-
-```bash
-# Stop all services (data is preserved in volumes)
-docker compose -f docker-compose.yml down
-
-# Stop and remove all persisted data (database, files, artifacts)
-docker compose -f docker-compose.yml down -v
+VERIQORN_PUBLIC_URL=https://veriqorn.example.com
+VERIQORN_SITE_ADDRESS=veriqorn.example.com
+NEXT_PUBLIC_KB_URL=https://kb.example.com
+VERIQORN_KB_SITE_ADDRESS=kb.example.com
+VERIQORN_BIND_ADDRESS=0.0.0.0
+VERIQORN_HTTP_PORT=80
+VERIQORN_HTTPS_PORT=443
 ```
 
 ---
 
-## Solucion de problemas
+## Detener y eliminar
 
-| Sintoma | Causa | Solucion |
-|---------|-------|----------|
-| Error `JWT_SECRET is required` al iniciar | Falta el archivo `.env` o `JWT_SECRET` esta vacio | Cree un archivo `.env` con un valor para `JWT_SECRET` |
-| El backend se detiene con error de conexion a la base de datos | PostgreSQL aun no esta listo | Espere 10-15 segundos y verifique de nuevo — el healthcheck garantiza el inicio ordenado |
-| El frontend muestra "Network Error" | El backend no es accesible desde el navegador | Verifique que `NEXT_PUBLIC_API_URL` coincida con la direccion publica del backend |
-| No se pueden descargar imagenes de GHCR | Las imagenes son privadas o tienen limite de tasa | Verifique que las imagenes sean publicas, o ejecute `docker login ghcr.io` con un token de GitHub |
-| El puerto 3000/3001 ya esta en uso | Otro servicio ocupa el puerto | Detenga el servicio en conflicto o reasigne los puertos en el archivo compose |
+`docker compose --env-file .env.rust -f compose.rust-server.yml down` conserva los datos. Con `-v` se borran la base de datos y los archivos.
 
 ---
 
-## Siguientes pasos
+## Más
 
-- **Enviar resultados desde pruebas automatizadas**: Configure su CI para cargar resultados de Allure despues de cada ejecucion. Consulte [Enviar resultados de pruebas automatizadas a Veriqorn](test-results-ci-integration.md).
-- **Reejecucion de pruebas**: Configure un [pipeline de Test Rerun](test-rerun-setup.md) para iniciar pruebas seleccionadas desde un lanzamiento.
-- **Funciones Enterprise AI**: Despliegue la superposicion Enterprise y active su licencia sin conexion para habilitar el analisis de fallos, la indexacion de repositorios y la inteligencia de cobertura. La imagen Enterprise ya incluye la clave publica de verificacion de Veriqorn. Consulte [Licencia Enterprise AI](ai-pro-license.md).
-- **Conexion LLM**: Conecte un proveedor de LLM local o en la nube para el analisis con IA. Consulte [Conexion LLM](ai-llm-connection.md).
-
-
-- **Almacenamiento**: Configure [Amazon S3 o MinIO](object-storage.md) para los adjuntos (v0.2.35+).
+La [guía de instalación del repositorio](https://github.com/Veriqorn/veriqorn/blob/main/deploy/RUST-SERVER.md) describe las imágenes publicadas, los límites y cómo migrar una instalación existente.

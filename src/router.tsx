@@ -43,11 +43,11 @@ function PlatformReleaseLinks() {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-500">
       <a
-        href={release?.releaseNotesUrl ?? siteConfig.communityRepositoryUrl}
+        href={release?.releaseNotesUrl ?? siteConfig.repositoryUrl}
         target="_blank"
         rel="noreferrer"
         className="inline-flex items-center gap-1 rounded-md px-1 py-1 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        aria-label={`Open Veriqorn Community ${versionLabel} release notes on GitHub`}
+        aria-label={`Open Veriqorn ${versionLabel} release notes on GitHub`}
       >
         <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
         <span>{versionLabel}</span>
@@ -84,7 +84,7 @@ function RootLayout() {
                 hash=""
                 className={cn(buttonVariants({ size: "sm" }), "shrink-0 lg:hidden")}
               >
-                {t.home.ctaChoosePlan}
+                {t.home.ctaGetStarted}
               </Link>
             </div>
 
@@ -167,7 +167,7 @@ function RootLayout() {
                   hash=""
                   className={cn(buttonVariants({ size: "sm" }), "hidden shrink-0 lg:inline-flex")}
                 >
-                  {t.home.ctaChoosePlan}
+                  {t.home.ctaGetStarted}
                 </Link>
               </div>
             </div>

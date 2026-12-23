@@ -1,113 +1,37 @@
-# Коннекторы доказательств
+# Анализ падений и коннекторы доказательств
 
-> **Безопасность исходящих подключений:** перед настройкой коннектора добавьте его hostname в `OUTBOUND_ALLOWED_HOSTS` окружения backend. Например: `OUTBOUND_ALLOWED_HOSTS=sentry.io,grafana.internal.example,kibana.internal.example`. Неразрешённые хосты блокируются, а тест подключения не возвращает тело ответа сервиса.
+Объясняйте упавший тест с доказательствами из исходников, истории запусков и Sentry, Kibana или Grafana.
 
-Коннекторы доказательств позволяют AI-модулю получать дополнительный контекст из внешних инструментов мониторинга при анализе сбоев тестов.
+> **Доступность.** AI-функции входят в установку из [быстрого старта](./quick-start-installation.md). В образах релиза v0.2.40 и более ранних их нет.
 
-## Поддерживаемые коннекторы
-
-| Коннектор | Назначение | Токен лицензии |
-|-----------|------------|----------------|
-| **Kibana** | Логи приложения, обнаружение записей в логах | `connector:kibana` |
-| **Sentry** | Ошибки, стек-трейсы, отслеживание проблем | `connector:sentry` |
-| **Grafana** | Метрики, дашборды, телеметрия алертов | `connector:grafana` |
-| **Logs** | Универсальный эндпоинт для логов от кастомных провайдеров | `retrieval` |
-
-## Настройка через интерфейс
-
-1. Откройте **Settings > AI Analysis**
-2. Прокрутите до раздела **Connector Settings**
-3. Для каждого коннектора (Kibana, Sentry, Grafana, Logs):
-   - Переключите **тумблер включения** в правой части карточки коннектора
-   - При включении появляются поля ввода:
-     - **Endpoint URL** — базовый URL вашего сервиса (например, `https://kibana.internal.company.com`)
-     - **API Key** — необязательный ключ аутентификации для сервиса
-   - Нажмите **Test Connection** для проверки соединения — отображается статус (успех/ошибка) и задержка
-4. Нажмите **Save Connectors** для сохранения всех настроек коннекторов
-
-## Настройка через API
+## Проанализируйте падение
 
 ```bash
-curl -X POST http://localhost:3001/settings/aiAnalysisEvidenceConnectors \
+curl -b veriqorn.cookies -X POST http://localhost:8080/api/v1/ai-analysis/failures/analyze \
   -H "Content-Type: application/json" \
-  -b "auth_token=<jwt>" \
-  -d '{
-    "value": [
-      {
-        "id": "kibana-prod",
-        "type": "kibana",
-        "name": "Production Kibana",
-        "endpointUrl": "https://kibana.internal.company.com",
-        "enabled": true
-      },
-      {
-        "id": "sentry-main",
-        "type": "sentry",
-        "name": "Sentry",
-        "endpointUrl": "https://sentry.io/api/0",
-        "enabled": true
-      },
-      {
-        "id": "grafana-prod",
-        "type": "grafana",
-        "name": "Grafana",
-        "endpointUrl": "https://grafana.internal.company.com",
-        "enabled": false
-      }
-    ]
-  }'
+  -d '{"resultId":"RESULT_ID","includeHistory":true,"includeLogs":true}'
+
+curl -b veriqorn.cookies http://localhost:8080/api/v1/ai-analysis/failures/stored/RESULT_ID
 ```
 
-## Тестирование коннектора
+Параметры: `includeConnectors` (включён по умолчанию), `includeHistory`, `includeLogs`, `includeTrace`, `repositoryIds`, `topK`. Участники проекта могут задавать уточняющие вопросы на `/api/v1/ai-analysis/chat/RESULT_ID` с телом `{"content":"..."}`.
+
+## Настройте коннекторы
+
+Добавьте хост каждого коннектора в `OUTBOUND_ALLOWED_HOSTS`, затем сохраните список:
 
 ```bash
-curl -X POST http://localhost:3001/ai-analysis/connectors/test \
+curl -b veriqorn.cookies -X POST http://localhost:8080/api/v1/settings/aiAnalysisEvidenceConnectors \
   -H "Content-Type: application/json" \
-  -b "auth_token=<jwt>" \
-  -d '{
-    "type": "kibana",
-    "endpointUrl": "https://kibana.internal.company.com",
-    "enabled": true
-  }'
+  -d '{"value":[{"type":"sentry","name":"Errors","url":"https://sentry.example.com/api/...","authToken":"YOUR_TOKEN"}]}'
 ```
 
-Ответ:
+| Поле | Описание |
+|------|----------|
+| `type` | `sentry`, `kibana` или `grafana` |
+| `url` | Адрес запросов сервиса |
+| `authToken` | Хранится зашифрованным, не возвращается |
+| `query` | Необязательный фиксированный запрос |
+| `enabled` | `false` отключает коннектор |
 
-```json
-{
-  "connectorType": "kibana",
-  "status": "ok",
-  "checkedAt": "2025-06-15T10:30:00Z",
-  "message": "Endpoint is reachable and returned a valid response.",
-  "normalizedEndpoint": "https://kibana.internal.company.com",
-  "warnings": []
-}
-```
-
-Возможные статусы:
-- `ok` — эндпоинт доступен
-- `invalid` — эндпоинт недоступен или вернул ошибку
-- `disabled` — коннектор отключён в конфигурации
-
-## Как используются коннекторы
-
-При вызове `POST /ai-analysis/failures/analyze`:
-
-1. Система собирает контекст сбоя (сообщение об ошибке, стек-трейс, история теста)
-2. Выполняется поиск релевантных исходных файлов в индексе кода
-3. Если коннекторы включены, система запрашивает у них дополнительные доказательства:
-   - **Kibana** — поиск записей в логах вокруг временной метки сбоя
-   - **Sentry** — поиск соответствующих событий ошибок
-   - **Grafana** — проверка аномалий на дашбордах метрик
-4. Все доказательства объединяются, ранжируются по релевантности и возвращаются в ответе
-
-## Требования к коннекторам
-
-Каждый коннектор требует соответствующий токен лицензии. Без токена эндпоинт коннектора возвращает `403 AI_PRO_REQUIRED`.
-
-| Коннектор | Необходимый токен лицензии |
-|-----------|---------------------------|
-| Kibana | `connector:kibana` или `connector:all` или `*` |
-| Sentry | `connector:sentry` или `connector:all` или `*` |
-| Grafana | `connector:grafana` или `connector:all` или `*` |
-| Logs | `retrieval` или `*` |
+Проверить коннектор до сохранения можно через `POST /api/v1/ai/connectors/test-runs` с теми же полями.

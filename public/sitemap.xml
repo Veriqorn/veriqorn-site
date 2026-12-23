@@ -2,12 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://veriqorn.vercel.app/</loc></url>
   <url><loc>https://veriqorn.vercel.app/docs</loc></url>
+  <url><loc>https://veriqorn.vercel.app/pricing</loc></url>
   <url><loc>https://veriqorn.vercel.app/docs/quick-start-installation</loc></url>
   <url><loc>https://veriqorn.vercel.app/docs/ai-coverage-intelligence</loc></url>
   <url><loc>https://veriqorn.vercel.app/docs/ai-evidence-connectors</loc></url>
   <url><loc>https://veriqorn.vercel.app/docs/ai-llm-connection</loc></url>
   <url><loc>https://veriqorn.vercel.app/docs/ai-module-overview</loc></url>
-  <url><loc>https://veriqorn.vercel.app/docs/ai-pro-license</loc></url>
   <url><loc>https://veriqorn.vercel.app/docs/ai-repository-indexing</loc></url>
   <url><loc>https://veriqorn.vercel.app/docs/test-results-ci-integration</loc></url>
   <url><loc>https://veriqorn.vercel.app/docs/test-case-ids</loc></url>

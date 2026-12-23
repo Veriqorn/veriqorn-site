@@ -1,104 +1,46 @@
-# AI Module — Overview
+# AI Features — Overview
 
-Veriqorn Enterprise includes optional AI capabilities for intelligent failure analysis, code-aware test coverage scoring, and automated gap recommendations.
+Veriqorn is open source, and its AI features are part of that code: failure analysis, source code search, a chat with your language model, and an MCP server.
 
-## Editions
+> **Availability.** AI features come with the [quick start](./quick-start-installation.md) installation. The images of release v0.2.40 and earlier do not include them.
 
-| Feature | Community (OSS) | Enterprise |
-|---------|-------------|-----|
-| Allure ingestion & launches | Yes | Yes |
-| Dashboard & analytics | Yes | Yes |
-| Notifications (Slack/Telegram/Webhook) | Yes | Yes |
-| Multi-project & access control | Yes | Yes |
-| Selective test rerun | Yes | Yes |
-| AI failure analysis | - | Yes |
-| Repository indexing & retrieval | - | Yes |
-| Evidence connectors (Kibana/Sentry/Grafana) | - | Yes |
-| Coverage Intelligence | - | Yes |
+## Where to set it up
 
-## Architecture
+Install Veriqorn with the [quick start](./quick-start-installation.md). The web interface has these screens:
 
-```
-┌─────────────────────────────────────────────────┐
-│                  Frontend                        │
-│  Settings UI · Failure Panel · Coverage Page     │
-└──────────────────────┬──────────────────────────┘
-                       │ REST API
-┌──────────────────────▼──────────────────────────┐
-│                  Backend                         │
-│                                                  │
-│  ┌──────────────┐  ┌──────────────────────────┐  │
-│  │ Edition Gate │→ │ Indexing · Retrieval      │  │
-│  │ (License)    │  │ Connectors · Analysis     │  │
-│  └──────────────┘  │ Coverage Intelligence     │  │
-│                    └──────────────────────────┘  │
-│                         │                        │
-│                    ┌────▼─────┐                   │
-│                    │ Settings │  (PostgreSQL)     │
-│                    └──────────┘                   │
-└──────────────────────────────────────────────────┘
-```
+| Where | What you do there |
+|-------|-------------------|
+| **Settings → AI Analysis** | Connect a model, add repositories, index them, connect evidence sources |
+| **Settings → Auto-Indexing** | Re-index on changes, generate the knowledge base |
+| A failed test in a launch | Read the analysis and ask follow-up questions |
+| **Coverage** | Build the inventory and read the report |
+| **Knowledge Base** | A separate site with the articles and a chat |
 
-## Guides
+The examples in the AI guides use the default address `http://localhost:8080`.
 
-1. [Activating Enterprise AI License](./ai-pro-license.md) — enable AI features
-2. [LLM Connection](./ai-llm-connection.md) — connect an LLM provider
-3. [Repository Indexing](./ai-repository-indexing.md) — index your codebase
-4. [Auto-Indexing](./ai-auto-indexing.md) — automatic re-indexing on commits
-5. [Knowledge Base Chat](./ai-knowledge-base-chat.md) — ask questions about your code
-6. [MCP Server](./ai-mcp-server.md) — query indexed code from Claude Code / VS Code
-7. [Evidence Connectors](./ai-evidence-connectors.md) — connect Kibana, Sentry, Grafana
-8. [Coverage Intelligence](./ai-coverage-intelligence.md) — configure test coverage scoring
-9. [AI Vector DB Setup (PostgreSQL + Qdrant)](./ai-vector-db-setup.md) — install and configure vector retrieval storage
-10. [Hybrid Retrieval Architecture](../architecture/ai-retrieval-hybrid-architecture.md) — stage boundaries, pluggable interfaces, migration model
-11. [Hybrid Retrieval Rollout](../rollout/ai-hybrid-retrieval-rollout.md) — staged enablement and rollback playbook
-
-## Quick Start
+## Sign in for the API
 
 ```bash
-# 1. Set deployment environment variables
-AI_ANALYSIS_DEFAULT_MODE=pro_self_hosted
-AI_ANALYSIS_MONOREPO_ROOT=/path/to/your/project
-
-# 2. Generate the customer activation request, send it to Veriqorn, then import the issued license
-GET /api/v1/edition/license-activation-request
-POST /api/v1/edition/license-activations
-
-# 3. Verify capabilities
-GET /ai-analysis/capabilities
-# → { "licensed": true, "features": { "analysis": { "enabled": true }, ... } }
-
-# 4. Index your repositories
-POST /ai-analysis/index/repositories
-
-# 5. Open Coverage Intelligence page in UI
-# → /projects/{projectId}/coverage
+curl -c veriqorn.cookies -X POST http://localhost:8080/api/v1/auth/session \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"YOUR_PASSWORD"}'
 ```
 
-Set the deployment values in the Enterprise environment file. The verification public key is embedded in the Enterprise image; do not add an issuer key to `.env`.
+AI settings are changed by an administrator with such a session.
 
-## Retrieval Operations (Vector + Fallback)
+## What is there
 
-Recommended rollout for self-hosted Enterprise:
-1. Start with `aiAnalysisVectorProvider=lexical-fallback`.
-2. Re-index repositories after enabling code-aware chunk metadata.
-3. Switch to a supported vector provider in staging (`memory`, `in-memory`, `local-ann`).
-4. Validate retrieval relevance and latency under failed-test workloads.
-5. Monitor fallback ratio and warnings before production rollout.
+| Feature | Guide |
+|---------|-------|
+| Language model connection | [LLM Connection](./ai-llm-connection.md) |
+| Source code index and search | [Repository Indexing](./ai-repository-indexing.md) |
+| Remote Git repositories | [Multi-Source Repositories](./ai-multi-source-repositories.md) |
+| Indexing on change | [Automatic Re-Indexing](./ai-auto-indexing.md) |
+| Failure analysis with evidence | [Evidence Connectors](./ai-evidence-connectors.md) |
+| Chat and knowledge base articles | [Chat and Knowledge Base](./ai-knowledge-base-chat.md) |
+| IDE access | [MCP Server](./ai-mcp-server.md) |
+| Coverage report | [Coverage](./ai-coverage-intelligence.md) |
 
-Current hybrid retrieval stack:
-- BM25 lexical channel
-- ANN/vector channel (including `qdrant`)
-- path/symbol hint channels
-- symbol-graph expansion channel
-- optional reranker stage
-- reciprocal rank fusion (RRF) for channel merging
+## Outbound requests
 
-Safety defaults:
-- Vector ANN operations are guarded by provider timeouts.
-- On provider errors/timeouts/empty ANN matches, retrieval auto-falls back to deterministic lexical mode.
-- Retrieval logs provider mode, fallback usage, candidate/match counts for diagnostics.
-
-Rollback:
-- Set `aiAnalysisVectorProvider=lexical-fallback`.
-- Re-run indexing if index schema changed between releases.
+The server sends nothing to a host that is not listed in `OUTBOUND_ALLOWED_HOSTS`. An empty value blocks the language model, the connectors, and remote repositories. The language model receives excerpts of your failures and sources, so choose the provider accordingly or run a local model.

@@ -53,14 +53,11 @@ const GUIDE_ORDER: string[] = [
   "ai-repository-indexing",
   "ai-multi-source-repositories",
   "ai-auto-indexing",
-  "ai-vector-db-setup",
   "ai-knowledge-base-chat",
   "ai-mcp-server",
   "ai-coverage-intelligence",
   "ai-evidence-connectors",
   "test-rerun-setup",
-  "external-connectors",
-  "ai-pro-license",
   "system-update-guide",
 ];
 

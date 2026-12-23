@@ -22,7 +22,7 @@ import { messages } from "@/i18n/messages";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
-const featureIcons = [BrainCircuit, Search, Layers3, Target, Lightbulb, Zap];
+const featureIcons = [Workflow, Layers3, Zap, BrainCircuit, Lightbulb, Target, Search, Sparkles];
 
 const stepIcons = [Workflow, Layers3, BrainCircuit, Lightbulb];
 
@@ -42,21 +42,12 @@ export function HomePage() {
       name: siteConfig.name,
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Web",
-      offers: [
-        {
-          "@type": "Offer",
-          name: "Community",
-          price: "0",
-          priceCurrency: "USD",
-        },
-        {
-          "@type": "Offer",
-          name: "Enterprise",
-          price: "0",
-          priceCurrency: "USD",
-          description: "Contact sales for pricing",
-        },
-      ],
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
       url: siteConfig.siteUrl,
       description: t.seo.homeDescription,
       inLanguage: language,
@@ -92,13 +83,34 @@ export function HomePage() {
               hash=""
               className={buttonVariants({ size: "lg", className: "shadow-sm" })}
             >
-              {t.home.ctaChoosePlan}
+              {t.home.ctaGetStarted}
             </Link>
             <Link
               to="/docs"
               className={buttonVariants({ variant: "outline", size: "lg" })}
             >
               {t.home.ctaOpenDocs}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* OPEN SOURCE */}
+      <section className="rounded-2xl border border-primary/40 bg-primary/5 p-6 md:p-10">
+        <div className="max-w-4xl space-y-4">
+          <h2 className="text-3xl font-bold">{t.home.news.title}</h2>
+          <p className="text-base text-muted-foreground md:text-lg">{t.home.news.description}</p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={siteConfig.repositoryUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonVariants({ size: "lg" })}
+            >
+              {t.home.news.githubCta}
+            </a>
+            <Link to="/pricing" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              {t.home.news.pricingCta}
             </Link>
           </div>
         </div>
@@ -155,7 +167,7 @@ export function HomePage() {
           </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {t.home.mainFeatures.items.map((item, index) => {
             const Icon = featureIcons[index % featureIcons.length];
 
@@ -232,8 +244,8 @@ export function HomePage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">{t.home.quickBlocks.scaleTitle}</CardTitle>
-            <CardDescription>{t.home.quickBlocks.scaleDescription}</CardDescription>
+            <CardTitle className="text-lg">{t.home.quickBlocks.openSourceTitle}</CardTitle>
+            <CardDescription>{t.home.quickBlocks.openSourceDescription}</CardDescription>
           </CardHeader>
         </Card>
         <Card>
@@ -248,9 +260,9 @@ export function HomePage() {
       <section className="rounded-2xl border border-border/80 bg-card/95 p-6 md:p-10">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-2xl font-bold">{t.home.pilot.title}</h2>
+            <h2 className="text-2xl font-bold">{t.home.finalCta.title}</h2>
             <p className="mt-2 max-w-xl text-muted-foreground">
-              {t.home.pilot.description}
+              {t.home.finalCta.description}
             </p>
           </div>
           <Link
@@ -259,7 +271,7 @@ export function HomePage() {
             hash=""
             className={buttonVariants({ size: "lg", className: "shrink-0" })}
           >
-            {t.home.pilot.cta}
+            {t.home.finalCta.cta}
           </Link>
         </div>
       </section>
